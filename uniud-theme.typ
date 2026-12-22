@@ -2877,13 +2877,18 @@
   if negative {
     table(
       stroke: (x, y) => if y == 0 { (bottom: .05em + uniud-gray) } else { none },
-      inset: (x: .4em, y: .22em),
+      // Un po' d'aria sotto il filetto dell'intestazione.
+      inset: (x, y) => (x: .4em, top: if y == 1 { .4em } else { .22em }, bottom: .22em),
       ..args,
     )
   } else {
     uniud-table(..args)
   }
-  if rows.len() < data.total {
+  if data.total == 0 {
+    text(size: .75em, fill: if negative { uniud-gray } else { uniud-dark-gray })[
+      0 #uniud-str("run-rows")
+    ]
+  } else if rows.len() < data.total {
     text(size: .75em, fill: if negative { uniud-gray } else { uniud-dark-gray })[
       … #data.total #uniud-str("run-total")
     ]

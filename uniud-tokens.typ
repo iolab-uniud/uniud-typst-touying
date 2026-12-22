@@ -274,6 +274,7 @@
     run-changed-one: [riga modificata],
     run-changed: [righe modificate],
     run-total: [righe in tutto],
+    run-rows: [righe],
   ),
   en: (
     page-of: "of",
@@ -287,6 +288,7 @@
     run-changed-one: [row changed],
     run-changed: [rows changed],
     run-total: [rows in all],
+    run-rows: [rows],
   ),
 )
 
