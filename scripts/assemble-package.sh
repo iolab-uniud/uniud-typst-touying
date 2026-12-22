@@ -25,6 +25,11 @@ if [[ -f CHANGELOG.md ]]; then
     cp CHANGELOG.md "$DEST/"
 fi
 
+# Lo script che esegue i `run-box` serve a chi scrive le lezioni, non solo a chi
+# sviluppa il tema.
+mkdir -p "$DEST/scripts"
+cp scripts/run-code.py "$DEST/scripts/"
+
 rm -rf "$DEST/assets" "$DEST/template"
 cp -R assets template "$DEST/"
 

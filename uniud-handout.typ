@@ -397,6 +397,8 @@
   wooclap-code: none,
   // Stile predefinito dei callout, come sulle slide.
   callout-style: "panel",
+  // Risultati del codice eseguito, come sulle slide.
+  run-results: (:),
   ..args,
   body,
 ) = {
@@ -458,6 +460,7 @@
   uniud-set-strings(lang: lang, strings: strings)
   uniud-set-wooclap(wooclap-code)
   uniud-set-callout-style(callout-style)
+  uniud-set-run-results(run-results)
 
   _paper.update(g)
   _paper-type.update(t)

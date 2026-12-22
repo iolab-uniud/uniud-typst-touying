@@ -2541,6 +2541,9 @@
   // (solo filetto) o "header" (testata piena). Il singolo callout lo cambia
   // con `style:`.
   callout-style: "panel",
+  // Risultati dei `run-box`, scritti da `scripts/run-code.py`:
+  // `run-results: json("lezione.run.json")`.
+  run-results: (:),
   ..args,
   body,
 ) = {
@@ -2577,6 +2580,7 @@
   uniud-set-strings(lang: lang, strings: strings)
   uniud-set-wooclap(wooclap-code)
   uniud-set-callout-style(callout-style)
+  uniud-set-run-results(run-results)
   set par(leading: (60 / 54 - cap-height) * 1em)
 
   show raw: set text(font: code-font)
@@ -2709,6 +2713,12 @@
 #let media-box = if _handout-a4 { uniud-handout.media-box } else { media-box }
 #let credited-figure = if _handout-a4 { uniud-handout.credited-figure } else { credited-figure }
 #let slide-tag = if _handout-a4 { uniud-handout.slide-tag.with(badge) } else { slide-tag }
+// I passi del codice li risolve Touying, che nella dispensa non c'e': resta il
+// codice, senza evidenziazioni.
+#let code-box = if _handout-a4 {
+  let plain = code-box
+  (steps: none, start: auto, ..args) => plain(..args)
+} else { code-box }
 #let focus-list = if _handout-a4 { uniud-handout.focus-list } else { focus-list }
 #let dimmed = if _handout-a4 { uniud-handout.dimmed } else { dimmed }
 #let alert = if _handout-a4 { uniud-handout.alert } else { alert }
@@ -2824,4 +2834,200 @@
       mark
     },
   )
+}
+
+// -----------------------------------------------------------------------------
+// Codice eseguito
+// -----------------------------------------------------------------------------
+//
+// Typst non lancia programmi. Ogni `run-box` lascia nel documento il proprio
+// codice in un `metadata`; `scripts/run-code.py` li raccoglie, li esegue e
+// scrive un file JSON che il tema rilegge. Anche questo sta in coda al file,
+// per chiudere sui nomi finali di `pause`.
+
+// Il blocco di codice dentro `body`: da solo, o fra gli spazi di `[ ... ]`.
+#let _find-raw(body) = {
+  if type(body) != content {
+    none
+  } else if body.func() == raw {
+    body
+  } else if body.has("children") {
+    body.children.map(_find-raw).find(it => it != none)
+  } else {
+    none
+  }
+}
+
+// Una tabella del risultato. Le celle sono gia' testo, con i numeri scritti
+// come li scrive chi li ha prodotti.
+#let _run-table(data, limit, negative) = {
+  let rows = if limit == none { data.rows } else { data.rows.slice(0, calc.min(limit, data.rows.len())) }
+  let cell(value) = if value == none {
+    text(fill: uniud-gray, style: "italic", raw("NULL"))
+  } else { raw(value) }
+  // Il riquadro del codice mette ogni riga in un blocco largo quanto lui: in una
+  // cella allargherebbe la colonna. E niente `strong`, che il tema fa blu.
+  show raw.line: it => it.body
+  let args = arguments(
+    columns: data.columns.len(),
+    align: (x, y) => if data.numeric.at(x, default: false) { right } else { left },
+    table.header(..data.columns.map(c => text(weight: "bold", raw(c)))),
+    ..rows.flatten().map(cell),
+  )
+  if negative {
+    table(
+      stroke: (x, y) => if y == 0 { (bottom: .05em + uniud-gray) } else { none },
+      inset: (x: .4em, y: .22em),
+      ..args,
+    )
+  } else {
+    uniud-table(..args)
+  }
+  if rows.len() < data.total {
+    text(size: .75em, fill: if negative { uniud-gray } else { uniud-dark-gray })[
+      … #data.total #uniud-str("run-total")
+    ]
+  }
+}
+
+#let _run-output(result, output, caption, size, limit) = {
+  let frame(body) = output-box(caption: caption, size: size, body)
+  if result == none { return frame(uniud-str("run-missing")) }
+
+  let lines(string) = raw(string, block: true)
+  let plain = ()
+  if result.text != "" { plain.push(lines(result.text)) }
+  let tables = result.tables.map(data => _run-table(data, limit, output != "table"))
+  if output != "table" { plain += tables }
+  if result.error != none { plain.push(lines(result.error)) }
+  if plain.len() == 0 and tables.len() == 0 and result.images.len() == 0 {
+    plain.push(if result.changes == none {
+      uniud-str("run-empty")
+    } else if result.changes == 1 [
+      1 #uniud-str("run-changed-one")
+    ] else [
+      #result.changes #uniud-str("run-changed")
+    ])
+  }
+
+  let parts = ()
+  if plain.len() > 0 { parts.push(frame(stack(spacing: .6em, ..plain))) }
+  if output == "table" { parts += tables.map(it => { set text(size: size); it }) }
+  parts += result.images.map(svg => image(bytes(svg), format: "svg", width: 100%))
+  stack(spacing: .5em, ..parts)
+}
+
+/// Codice eseguito, con il suo risultato accanto.
+///
+/// ````typst
+/// #show: uniud-theme.with(run-results: json("lezione.run.json"), ..)
+///
+/// #run-box(db: "shopdb.db", numbered: true, highlight: 3)[
+///   ```sql
+///   SELECT name, list_price
+///   FROM product
+///   WHERE list_price > 100;
+///   ```
+/// ]
+/// ````
+///
+/// Il file dei risultati lo scrive `scripts/run-code.py lezione.typ`, da
+/// rilanciare quando cambia il codice.
+///
+/// - body: un blocco ```` ```sql ```` o ```` ```python ````.
+/// - db: per l'SQL, un database SQLite o uno script `.sql` che lo crea.
+///   Relativo alla lezione, o alla radice se comincia con `/`. Si lavora su una
+///   copia: il file non cambia mai.
+/// - session: i blocchi con lo stesso nome proseguono uno dall'altro, con le
+///   stesse variabili o lo stesso database. Senza, ognuno riparte da zero.
+/// - key: distingue due blocchi con lo stesso codice nella stessa sessione,
+///   come una `SELECT` ripetuta prima e dopo una modifica.
+/// - setup: codice eseguito prima e non mostrato.
+/// - error: `true` se il blocco deve fallire; l'errore si vede nel risultato.
+/// - echo: `false` mostra il risultato senza il codice.
+/// - output: `auto` riquadro nero per testo e tabelle, `"table"` tabella
+///   corporate su bianco, `none` niente. I grafici escono comunque come figure.
+/// - rows: quante righe mostrare al massimo delle tabelle; `none` tutte.
+/// - arrange: `"side"` affiancati o `"below"` uno sotto l'altro.
+/// - columns: proporzioni delle colonne affiancate.
+/// - reveal: `true` fa comparire il risultato con un clic.
+/// - output-caption, output-size: etichetta e corpo del risultato.
+/// - args: il resto va a `code-box` (`caption`, `numbered`, `steps`, ...).
+#let run-box(
+  db: none,
+  session: none,
+  key: none,
+  setup: none,
+  error: false,
+  echo: true,
+  output: auto,
+  rows: none,
+  arrange: "side",
+  columns: (1fr, 1fr),
+  gutter: .6em,
+  reveal: false,
+  size: .8em,
+  output-caption: auto,
+  output-size: auto,
+  ..args,
+  body,
+) = {
+  let source = _find-raw(body)
+  assert(source != none, message: "run-box: manca il blocco di codice fra ``` e ```")
+  let lang = (sql: "sql", sqlite: "sql", python: "python", py: "python").at(
+    source.at("lang", default: none) + "",
+    default: none,
+  )
+  assert(lang != none, message: "run-box: il blocco deve essere ```sql oppure ```python")
+  assert(arrange in ("side", "below"), message: "run-box: `arrange` vuole \"side\" o \"below\"")
+  assert(output in (auto, "table", none), message: "run-box: `output` vuole auto, \"table\" o none")
+  assert(db == none or lang == "sql", message: "run-box: `db` vale solo per l'SQL")
+
+  // L'identita' del blocco e' tutto cio' che ne determina il risultato: se
+  // cambia, il risultato vecchio non si trova piu' e la slide lo dice.
+  let id = (
+    (lang, ..(db: db, session: session, key: key)
+      .pairs()
+      .filter(((_, value)) => value != none)
+      .map(((name, value)) => name + "=" + value)).join(" "),
+    ..if setup != none { (setup, "---") },
+    source.text,
+  ).join("\n")
+
+  let mark = context [#metadata((
+    id: id,
+    lang: lang,
+    code: source.text,
+    db: db,
+    session: session,
+    setup: setup,
+    error: error,
+    page: here().page(),
+    slide: utils.slide-counter.get().first(),
+  ))<uniud-run>]
+
+  let code = if echo { code-box(size: size, ..args, source) }
+  let result = if output != none {
+    context _run-output(
+      _run-results.get().at(id, default: none),
+      output,
+      if output-caption == auto { uniud-str("run-output") } else { output-caption },
+      if output-size == auto { size } else { output-size },
+      rows,
+    )
+  }
+
+  mark
+  if code == none or result == none {
+    code
+    result
+  } else {
+    let result = if reveal [#pause#result] else { result }
+    if arrange == "side" {
+      grid(columns: columns, column-gutter: gutter, .._sequence-columns((code, result)))
+    } else {
+      code
+      result
+    }
+  }
 }

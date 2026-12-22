@@ -268,6 +268,12 @@
     wooclap-title: [Vota su Wooclap],
     wooclap-or-code: [o codice],
     wooclap-interactive: [Domanda Wooclap — si risponde in aula],
+    run-output: [risultato],
+    run-missing: [Da eseguire con `run-code.py`],
+    run-empty: [Nessun output],
+    run-changed-one: [riga modificata],
+    run-changed: [righe modificate],
+    run-total: [righe in tutto],
   ),
   en: (
     page-of: "of",
@@ -275,6 +281,12 @@
     wooclap-title: [Vote on Wooclap],
     wooclap-or-code: [or code],
     wooclap-interactive: [Wooclap question — answered live in class],
+    run-output: [result],
+    run-missing: [To be run with `run-code.py`],
+    run-empty: [No output],
+    run-changed-one: [row changed],
+    run-changed: [rows changed],
+    run-total: [rows in all],
   ),
 )
 
@@ -346,3 +358,21 @@
 
 /// L'indirizzo di partecipazione a un evento Wooclap.
 #let wooclap-url(code) = "https://app.wooclap.com/" + code
+
+// -----------------------------------------------------------------------------
+// Codice eseguito
+// -----------------------------------------------------------------------------
+
+/// I risultati scritti da `scripts/run-code.py`, che `run-box` ritrova dal
+/// codice. Si leggono sul posto e non con `final()`: una dispensa che concatena
+/// piu' lezioni ha un file per ciascuna.
+#let _run-results = state("uniud-run-results", (:))
+
+#let uniud-set-run-results(results) = {
+  assert(
+    type(results) == dictionary,
+    message: "uniud-touying: `run-results` vuole il contenuto del file, cioe'"
+      + " `run-results: json(\"lezione.run.json\")`",
+  )
+  _run-results.update(results)
+}

@@ -46,6 +46,7 @@ ESEMPI = [
     ]),
     ("Lezione", [
         ("lecture.pdf", "elementi didattici: indice, colonne, callout, codice, formule, tabelle, bibliografia"),
+        ("code.pdf", "codice SQL e Python eseguito, con il risultato accanto"),
         ("lecture-01.pdf", "la stessa lezione nello stile 01"),
         ("lecture-wide.pdf", "misura del testo a tutta larghezza"),
         ("lecture-una-pagina.pdf", "una pagina per slide invece che per passo"),

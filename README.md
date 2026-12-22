@@ -547,6 +547,7 @@ Most of them are **elements**: they go inside an ordinary slide, under a
 | `#focus-list[...]`                           | list walked one item at a time, the current one in full ink |
 | `#alert-at("2")[...]`                        | emphasise a fragment on those steps only |
 | `#output-box(caption:)[...]`                 | the same frame in negative, for a result or a terminal |
+| `#run-box(db:, session:, error:)[...]`      | SQL or Python with its actual result, run beforehand by `scripts/run-code.py` (see `GUIDA.md`, "Codice eseguito") |
 | `#uniud-table(columns: .., ..)`              | table with no vertical rules and a blue header rule |
 | `#media-box[...]`                            | image placeholder |
 | `#credited-figure(img, [credit])`            | image with a small credit line (source, licence) |
@@ -711,6 +712,8 @@ attached to every
   multiline and two-digit-number stress cases. The same suite renders in either
   master and at any aspect ratio.
 - `examples/sections.typ` — automatic section numbering and the colour cycle.
+- `examples/code.typ`: SQL and Python run by `scripts/run-code.py`, with their
+  results beside them.
 - `examples/partner.typ`: a second logo beside the UniUD one, with placeholder
   artwork. `--input partner=single` gives one colour version only.
 - `examples/lecture.typ` — a lecture using the teaching helpers: agenda, columns,
@@ -727,7 +730,7 @@ typst compile --root . --font-path fonts --input ratio=4-3 examples/corporate.ty
 typst compile --root . --font-path fonts --input wide=true examples/lecture.typ lecture-wide.pdf
 ```
 
-`./scripts/build-release.sh` renders all eight variants into `dist/` in one go.
+`./scripts/build-release.sh` renders every variant into `dist/` in one go.
 
 ## Licences and marks
 

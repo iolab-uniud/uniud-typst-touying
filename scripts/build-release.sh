@@ -42,6 +42,7 @@ compile corporate-4-3.pdf     --input ratio=4-3   examples/corporate.typ
 compile corporate-16-10.pdf   --input ratio=16-10 examples/corporate.typ
 compile sections.pdf          examples/sections.typ
 compile partner.pdf           examples/partner.typ
+compile code.pdf              examples/code.typ
 compile lecture.pdf           examples/lecture.typ
 compile lecture-01.pdf        --input style=01    examples/lecture.typ
 compile lecture-wide.pdf      --input wide=true   examples/lecture.typ
@@ -63,6 +64,7 @@ PRJ="$OUT/progetto/$NAME-$VERSION"
 mkdir -p "$PRJ"
 cp uniud-theme.typ uniud-tokens.typ uniud-handout.typ GUIDA.md LICENSE "$PRJ/"
 cp -R assets fonts "$PRJ/"
+mkdir -p "$PRJ/scripts" && cp scripts/run-code.py "$PRJ/scripts/"
 # La configurazione dell'editor viaggia col progetto, come per `typst init`.
 cp -R template/.vscode "$PRJ/"
 sed -e 's|#import "@local/uniud-touying:[0-9.]*": \*|#import "uniud-theme.typ": *|' \

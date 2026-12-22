@@ -436,6 +436,78 @@ corsivo per i commenti. Sul frame in negativo non viene applicata, altrimenti
 il testo resterebbe nero su nero. Il font monospaziato si cambia con
 `code-font` nel tema.
 
+### Codice eseguito
+
+`run-box` mostra il codice e, accanto, quello che il codice produce davvero:
+
+````typst
+#show: uniud-theme.with(run-results: json("lezione.run.json"), ..)
+
+#run-box(db: "shopdb.db", numbered: true, highlight: 3)[
+```sql
+SELECT name, list_price
+FROM product
+WHERE list_price > 100;
+```
+]
+````
+
+Typst non può lanciare programmi, quindi l'esecuzione è un passo a parte, da
+ripetere quando cambia il codice:
+
+```sh
+python3 scripts/run-code.py lezione.typ
+```
+
+Lo script scrive `lezione.run.json` accanto alla lezione. Va lanciato anche la
+prima volta, perché senza quel file `json(..)` ferma la compilazione. Conviene
+versionarlo: chi compila non ha bisogno né di Python né del database. Se il
+codice cambia e lo script no, la slide non mostra il risultato vecchio ma «Da
+eseguire». Se cambiano solo i dati la slide non può accorgersene: lo fa
+`--check`, che confronta senza scrivere.
+
+- **SQL.** `db:` è un database SQLite o uno script `.sql` che lo crea, relativo
+  alla lezione (o alla radice, se comincia con `/`). Si lavora su una copia in
+  memoria: il file non cambia mai. Le chiavi esterne sono spente, come in
+  SQLite: per accenderle, `setup: "PRAGMA foreign_keys = ON;"`.
+- **Python.** Si vede ciò che il blocco stampa e, come in un notebook, il valore
+  dell'ultima espressione. I grafici matplotlib escono come figure vettoriali, i
+  DataFrame di pandas come tabelle. L'interprete è quello che lancia lo script,
+  o quello di `--python`; le librerie si possono aggiungere al volo:
+
+  ```sh
+  uv run --with matplotlib scripts/run-code.py lezione.typ
+  ```
+
+Gli altri argomenti:
+
+- `session: "nome"`: i blocchi con lo stesso nome proseguono uno dall'altro,
+  con le stesse variabili o lo stesso database. Senza, ognuno riparte da zero;
+- `key: "dopo"`: distingue due blocchi con lo stesso codice nella stessa
+  sessione, come una `SELECT` ripetuta prima e dopo una modifica;
+- `setup`: codice eseguito prima e non mostrato;
+- `error: true`: il blocco deve fallire, e l'errore si vede nel risultato. Un
+  errore non dichiarato ferma lo script, e così un errore dichiarato che non
+  arriva;
+- `echo: false`: solo il risultato; `output: none`: solo il codice;
+- `output: "table"`: le tabelle nello stile corporate, su bianco;
+- `rows: 10`: al massimo dieci righe, con il totale scritto sotto;
+- `arrange: "below"`: il risultato sotto il codice; `columns: (3fr, 2fr)`: le
+  proporzioni di quando sono affiancati;
+- `reveal: true`: il risultato compare con un clic;
+- `output-caption`, `output-size`: etichetta e corpo del risultato.
+
+Il resto (`caption`, `numbered`, `highlight`, `steps`) va a `code-box`. Se più
+blocchi usano lo stesso database, conviene un nome proprio:
+
+```typst
+#let shop = run-box.with(db: "shopdb.db", numbered: true)
+```
+
+Lo script esegue davvero il codice della lezione, con i tuoi permessi: usalo
+solo su sorgenti di cui ti fidi. Si trova in `scripts/` nel repository, nel
+pacchetto installato e nel progetto pronto.
+
 ### Tabelle
 
 ```typst
@@ -745,6 +817,7 @@ typst query --root . --field value lezione.typ "<pdfpc-file>" --one > lezione.pd
   lang: auto,                  // auto = la lingua del documento (`text.lang`)
   strings: (:),                // diciture del tema da sovrascrivere
   wooclap-code: none,          // codice dell'evento Wooclap del corso
+  run-results: (:),            // json("lezione.run.json"), vedi «Codice eseguito»
   layout: auto,                // vedi sotto
   type-scale: auto,            // vedi sotto
   config-info(...),
@@ -1323,6 +1396,7 @@ I ruoli sono `title`, `subtitle`, `number`, `body-large`, `body`, `meta`,
 | `side-by-side` | `gutter`, `align-items`, `parallel`, + blocchi |
 | `code-box` | `caption`, `numbered`, `highlight`, `steps`, `start`, `fill`, `stroke`, `ink`, `size` |
 | `output-box` | `caption`, `numbered`, `size` |
+| `run-box` | `db`, `session`, `key`, `setup`, `error`, `echo`, `output`, `rows`, `arrange`, `columns`, `gutter`, `reveal`, `size`, `output-caption`, `output-size`, + argomenti di `code-box` |
 | `uniud-table` | argomenti di `table` |
 | `media-box` | `width`, `height`, `fill`, `inset` |
 | `focus-list` | `mode`, `alpha`, `blur`, `weight`, `start` |
@@ -1399,7 +1473,7 @@ PowerPoint usa `#0433ff`.
 
 ## 14. Esempi
 
-Nella cartella `examples/` ci sono quattro file di esempio, che sono anche la suite
+Nella cartella `examples/` ci sono cinque file di esempio, che sono anche la suite
 di test visivi del tema:
 
 | file | cosa mostra |
@@ -1407,6 +1481,7 @@ di test visivi del tema:
 | `examples/corporate.typ` | un esemplare di ogni archetipo del PowerPoint corporate, più i casi limite: titoli multiriga, numeri di sezione a due cifre |
 | `examples/sections.typ` | numerazione automatica delle sezioni, ciclo cromatico e override |
 | `examples/lecture.typ` | una lezione che usa tutti gli elementi didattici |
+| `examples/code.typ` | codice SQL e Python eseguito, con `run-box` |
 | `examples/partner.typ` | il logo di un ente partner accanto a quello UniUD (`--input partner=single` con una sola versione) |
 
 I PDF già compilati si sfogliano su
