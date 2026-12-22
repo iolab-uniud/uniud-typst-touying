@@ -1,5 +1,11 @@
 # Changelog
 
+## Non rilasciato
+
+- Un callout con dei passi (`#pause`, `focus-list`, `#uncover`...) ha di nuovo la cornice dal primo passo: dalla 0.7.0 filetto, etichetta e fondo comparivano solo all'ultimo.
+- Una `focus-list` o un `code-box` con `steps:` che viene dopo un `#pause`, o nella seconda colonna di un `side-by-side`, resta nascosta fino al suo turno. Prima si vedeva già, in secondo piano, mentre il testo intorno era ancora coperto. Con uno `start:` esplicito resta visibile dal primo passo.
+- Nella guida, *Passare a fletcher 0.6*: distanza delle etichette, archi curvi, archi da un nodo a se stesso e `label-size`.
+
 ## 0.7.1 - 2026-12-22
 
 - Diagrammi a passi con fletcher 0.6.0 e cetz 0.5.3 (`touying-reduce.with(fletcher)`, `touying-reduce.with(cetz)`): sulle slide funzionavano già; nella dispensa A4 un disegno cetz con una pausa `(pause,)` fermava la compilazione. La dispensa accetta anche i pacchetti che dichiarano a Touying la funzione di disegno come funzione, come prevede Touying 0.8.

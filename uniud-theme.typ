@@ -1592,6 +1592,21 @@
   )
 }
 
+// Il segno con cui `callout` riconosce il proprio blocco.
+#let _callout-mark = .00013pt
+
+// Tutto cio' che c'e' in `it` e' gia' nascosto da Touying?
+#let _all-hidden(it) = {
+  if type(it) != content { return false }
+  if it.func() == hide or it.func() in ([ ].func(), parbreak, linebreak, metadata, v, h) {
+    return true
+  }
+  let kids = if it.has("children") { it.children } else {
+    ("body", "child").filter(k => it.has(k)).map(k => it.at(k))
+  }
+  kids.len() > 0 and kids.all(_all-hidden)
+}
+
 /// Titled block for definitions, theorems, examples and remarks.
 ///
 /// ```typst
@@ -1614,15 +1629,22 @@
   // Touying i passi del corpo: un `#pause` li' dentro ferma la compilazione, e
   // in una colonna il testo sparisce. Il corpo resta quindi in un blocco
   // qualunque, che Touying attraversa, e la cornice arriva dopo, da una regola
-  // `show`, quando i passi sono gia' risolti.
-  show <uniud-callout>: it => context _callout(
-    if style == auto { _callout-style.get() } else { style },
-    title,
-    accent,
-    fill,
-    it.body,
-  )
-  [#block(_settle-pauses(body))<uniud-callout>]
+  // `show`, quando i passi sono gia' risolti. La regola riconosce il blocco dal
+  // raggio, che senza fondo ne' bordo non si vede: un'etichetta non andrebbe
+  // bene, perche' prima dell'ultimo passo Touying la rinomina.
+  show block.where(radius: _callout-mark): it => {
+    let framed = context _callout(
+      if style == auto { _callout-style.get() } else { style },
+      title,
+      accent,
+      fill,
+      it.body,
+    )
+    // Un corpo con una `focus-list` Touying non lo copre dall'esterno: se tutto
+    // il contenuto aspetta ancora il suo turno, aspetta anche la cornice.
+    if _all-hidden(it.body) { hide(framed) } else { framed }
+  }
+  block(radius: _callout-mark, _settle-pauses(body))
 }
 
 // -----------------------------------------------------------------------------
@@ -1996,13 +2018,25 @@
   )
 }
 
-#let _code-steps-fn(self: none, start: 1, steps: (), ..args, body) = {
+// Touying does not hide a wrapper that sits after a `#pause`: it leaves the
+// matter to the wrapper. A component with `start: auto` begins at the pause it
+// follows, so before `start` it has to be covered like the text around it. An
+// explicit `start:` is the author's choice, and the component stays in sight.
+#let _cover-until(self, start, wait, it) = {
+  if wait and self.subslide < start { (self.methods.cover)(self: self, it) } else { it }
+}
+
+#let _code-steps-fn(self: none, start: 1, wait: false, steps: (), ..args, body) = {
   // Senza rivelazione i passi decadono: resta il codice, senza evidenziazioni.
   if self.store.at("flat", default: false) {
     return _code-frame(lines: (), ..args.named(), body)
   }
   let i = calc.clamp(self.subslide - start, 0, steps.len() - 1)
-  _code-frame(lines: _code-lines(steps.at(i)), ..args.named(), body)
+  _cover-until(self, start, wait, _code-frame(
+    lines: _code-lines(steps.at(i)),
+    ..args.named(),
+    body,
+  ))
 }
 
 #let code-box(
@@ -2032,7 +2066,7 @@
       _code-steps-fn,
       last-subslide: repetitions => (
         repetitions + steps.len() - 1,
-        (start: repetitions),
+        (start: repetitions, wait: true),
       ),
       steps: steps,
       ..args,
@@ -2102,6 +2136,9 @@
     and body.func() in (list, enum, terms, block, table, grid, figure, quote)
 )
 
+// The radius by which `_veil` recognises its own block, as in `callout`.
+#let _veil-mark = .00021pt
+
 // A veil laid *over* the content, sized to it. Written by hand rather than with
 // Touying's `cover-with-rect`, which evaluates the `title` element
 // and so is unusable there.
@@ -2110,7 +2147,7 @@
 // left on the slide, and the veil would run over whatever follows. It overshoots
 // the content a little, because ascenders and descenders do.
 //
-// As in `callout`, the body stays in a plain labelled block and the `show` rule
+// As in `callout`, the body stays in a plain marked block and the `show` rule
 // does the rest: around it, a `context` would hide Touying's marks.
 #let _veil(body, fill, strength, inline: false, clip: false) = {
   let over(..size) = rect(
@@ -2126,14 +2163,14 @@
       place(top + left, context over(width: 100%, height: 100%))
     })
   }
-  show <uniud-veil>: it => block(width: 100%, breakable: false, clip: clip, {
+  show block.where(radius: _veil-mark): it => block(width: 100%, breakable: false, clip: clip, {
     it.body
     place(top + left, dy: -.15em, layout(size => over(
       width: 100%,
       height: std.measure(width: size.width, it.body).height + .4em,
     )))
   })
-  [#block(body)<uniud-veil>]
+  block(radius: _veil-mark, body)
 }
 
 #let _defocus(body, alpha: 30%, fill: auto, inline: false, radius: .12em, layers: 8, rings: 2) = {
@@ -2297,6 +2334,7 @@
 #let _focus-list-fn(
   self: none,
   start: 1,
+  wait: false,
   alpha: 30%,
   blur: false,
   weight: "medium",
@@ -2307,7 +2345,7 @@
   // nessuno sullo sfondo.
   if self.store.at("flat", default: false) { return cont }
   let current = self.subslide - start
-  _reveal-restyle(cont, (i, it) => {
+  _cover-until(self, start, wait, _reveal-restyle(cont, (i, it) => {
     let done = if mode == "cumulative" { i <= current } else { i == current }
     if done {
       if i == current and weight != none { text(weight: weight, it) } else { it }
@@ -2315,15 +2353,16 @@
       // A list item is block-level: it can wrap, so it takes the veil.
       dimmed(it, alpha: alpha, blur: blur, inline: false)
     }
-  })
+  }))
 }
 
 /// A list walked one item at a time, with the current item in full ink and the
 /// others pushed into the background.
 ///
 /// Unlike Touying's `item-by-item`, nothing is hidden: the whole list is on the
-/// slide from the first step, so its shape and length are visible and the page
-/// never reflows. What changes is where the eye is sent.
+/// slide from its first step, so its shape and length are visible and the page
+/// never reflows. After a `#pause`, or in a later column, it appears with the
+/// text around it. What changes is where the eye is sent.
 ///
 /// ```typst
 /// #focus-list[
@@ -2356,7 +2395,7 @@
   } else if start == auto {
     touying-fn-wrapper(
       _focus-list-fn,
-      last-subslide: repetitions => (repetitions + n - 1, (start: repetitions)),
+      last-subslide: repetitions => (repetitions + n - 1, (start: repetitions, wait: true)),
       ..args,
       body,
     )

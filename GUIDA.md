@@ -633,14 +633,18 @@ Il tema non importa fletcher: la versione la sceglie il mazzo. La 0.6.0 è una r
 | `shape: fletcher.shapes.diamond.with(fit: .5)` | `shape: "diamond", fit: .5, fit-cell: 0` |
 | `shape: fletcher.shapes.ellipse` | `shape: "ellipse", fit: 0` |
 | `label-side: left` / `label-side: right` | `label-side: true` / `label-side: false` |
-| nodi e archi raccolti con `.flatten()` | `.join(default: ())`, o un argomento per ciascuno |
+| nodi e archi raccolti con `.flatten()` | niente: `diagram` appiattisce da sé, `..nodi` basta. In alternativa `.join(default: ())`, senza `..` |
+| `edge(.., [testo], label-size: .8em)` | `edge(.., text(size: .8em)[testo])` |
+| `edge(<a>, <a>, "->", bend: 130deg)` | `edge(<a>, "->", loop: top)` |
 
 - **Lato delle etichette.** `left` e `right` ora sono i lati della *pagina*; prima erano la sinistra e la destra di chi percorre l'arco. `true` (sinistra dell'arco) e `false` (destra) conservano il significato di prima. Chi non corregge non riceve errori: le etichette cambiano lato.
+- **Distanza delle etichette.** Il valore predefinito di `label-sep` è passato da `.4em` a `3pt`, e le etichette toccano l'arco. Si imposta arco per arco, non sul diagramma; per tutto il mazzo basta `#let edge = edge.with(label-sep: .4em)` dopo l'import.
+- **Archi curvi.** A parità di `bend` la curva è più piatta: per riavere quella di prima l'angolo va aumentato, di solito di circa un quinto.
 - **Archi con più vertici.** `label-pos: .5` è la metà del *primo tratto*; `1.5` è la metà del secondo. Una percentuale, `50%`, si misura sull'intero percorso.
 - **Posizioni frazionarie.** Con coordinate come `(1.3, 0)` le colonne risultano più strette di prima e i nodi si avvicinano: si compensa aumentando `spacing`, di solito fra il 10 e il 50%. Le griglie a coordinate intere non cambiano.
 - **Nodi con `width:`.** L'altezza si calcola senza l'a capo automatico, quindi un testo che va a capo da solo esce dal riquadro: l'a capo si scrive a mano, con `\`.
 
-Gli ultimi tre punti non danno errori: dopo l'aggiornamento i diagrammi vanno guardati uno per uno, confrontando il PDF con quello di prima.
+Questi punti non danno errori: dopo l'aggiornamento i diagrammi vanno guardati uno per uno, confrontando il PDF con quello di prima.
 
 ### Etichette
 
@@ -733,8 +737,10 @@ sottoslide): il tema non le tocca.
 
 ### Enfasi temporanea su un frammento
 
-Un `#pause` che segue una `focus-list` o un `code-box` con `steps:` scatta quando
-la lista o il codice hanno finito i loro passi. Dopo un `#uncover` o un `#only`
+Una `focus-list` o un `code-box` con `steps:` compare insieme al testo che ha
+intorno: dopo un `#pause`, o nella seconda colonna, resta nascosta fino al suo
+turno. Con uno `start:` esplicito si vede invece dal primo passo. Un `#pause` che
+la segue scatta quando la lista o il codice hanno finito i loro passi. Dopo un `#uncover` o un `#only`
 invece conta un solo clic, qualunque passo abbiano prenotato: se deve arrivare
 più tardi, si scrive `#jump(2, relative: true)`.
 
