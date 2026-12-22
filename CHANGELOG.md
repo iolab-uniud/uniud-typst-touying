@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1 - 2026-12-22
+
+- Diagrammi a passi con fletcher 0.6.0 e cetz 0.5.3 (`touying-reduce.with(fletcher)`, `touying-reduce.with(cetz)`): sulle slide funzionavano già; nella dispensa A4 un disegno cetz con una pausa `(pause,)` fermava la compilazione. La dispensa accetta anche i pacchetti che dichiarano a Touying la funzione di disegno come funzione, come prevede Touying 0.8.
+- Nella guida, *Passare a fletcher 0.6*: che cosa cambia nei diagrammi scritti per la 0.5.8 e come mantenerne l'aspetto. Il tema non importa fletcher: la versione la sceglie il mazzo, e la 0.5.8 resta utilizzabile.
+
 ## 0.7.0 - 2026-12-22
 
 - **Touying 0.8.1, e quindi Typst 0.15.0 come minimo.** I mazzi devono importare `@preview/touying:0.8.1`. Cambia un comportamento di Touying: un `#pause` dopo `#uncover`, `#only` o `#alternatives` conta un solo passo e non salta più quelli che hanno prenotato; dove serviva il salto si scrive `#jump(2, relative: true)`. Dopo una `focus-list`, dopo un `code-box(steps:)` e fra colonne con passi tutto resta come prima: lì il salto lo fa il tema.

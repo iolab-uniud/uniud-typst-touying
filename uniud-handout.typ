@@ -721,6 +721,8 @@
   if "touying-reducer-bindings" in d {
     let b = d.touying-reducer-bindings
     let path = if type(b) == dictionary { b.at("reduce", default: ()) } else { () }
+    // Da Touying 0.8 il pacchetto dichiara una funzione: `module => module.canvas`.
+    if type(path) == function { return path(package) }
     let fn = package
     for step in path {
       if type(step) == str { fn = dictionary(fn).at(step, default: none) }
@@ -735,9 +737,11 @@
 
 // Dentro i riduttori i passi si scrivono come `(pause,)`: in dispensa `pause`
 // vale `none`, quindi restano array vuoti da togliere.
-#let _drop-marks(items) = items
-  .map(x => if type(x) == array { x.filter(y => y != none) } else { x })
-  .filter(x => x != none and x != ())
+#let _drop-marks(items) = {
+  items
+    .map(x => if type(x) == array { x.filter(y => y != none) } else { x })
+    .filter(x => x != none and x != ())
+}
 
 #let touying-reduce(package, bindings: none, ..args) = {
   let fn = _reduce-fn(package)

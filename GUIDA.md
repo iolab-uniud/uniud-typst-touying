@@ -623,6 +623,25 @@ sono i mattoni sciolti da mettere in una `grid`: `flow-node` (con
 )
 ```
 
+### Passare a fletcher 0.6
+
+Il tema non importa fletcher: la versione la sceglie il mazzo. La 0.6.0 è una riscrittura, e un diagramma nato con la 0.5.8 va ritoccato in pochi punti. `touying-reduce.with(fletcher)` e `(pause,)` restano come prima.
+
+| Con la 0.5.8 | Con la 0.6.0 |
+|---|---|
+| `shape: fletcher.shapes.rect` | `shape: "rect"`: le forme sono stringhe |
+| `shape: fletcher.shapes.diamond.with(fit: .5)` | `shape: "diamond", fit: .5, fit-cell: 0` |
+| `shape: fletcher.shapes.ellipse` | `shape: "ellipse", fit: 0` |
+| `label-side: left` / `label-side: right` | `label-side: true` / `label-side: false` |
+| nodi e archi raccolti con `.flatten()` | `.join(default: ())`, o un argomento per ciascuno |
+
+- **Lato delle etichette.** `left` e `right` ora sono i lati della *pagina*; prima erano la sinistra e la destra di chi percorre l'arco. `true` (sinistra dell'arco) e `false` (destra) conservano il significato di prima. Chi non corregge non riceve errori: le etichette cambiano lato.
+- **Archi con più vertici.** `label-pos: .5` è la metà del *primo tratto*; `1.5` è la metà del secondo. Una percentuale, `50%`, si misura sull'intero percorso.
+- **Posizioni frazionarie.** Con coordinate come `(1.3, 0)` le colonne risultano più strette di prima e i nodi si avvicinano: si compensa aumentando `spacing`, di solito fra il 10 e il 50%. Le griglie a coordinate intere non cambiano.
+- **Nodi con `width:`.** L'altezza si calcola senza l'a capo automatico, quindi un testo che va a capo da solo esce dal riquadro: l'a capo si scrive a mano, con `\`.
+
+Gli ultimi tre punti non danno errori: dopo l'aggiornamento i diagrammi vanno guardati uno per uno, confrontando il PDF con quello di prima.
+
 ### Etichette
 
 `badge` è un'etichetta piccola in maiuscolo, da usare nel testo, nelle legende,
