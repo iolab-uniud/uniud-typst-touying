@@ -42,6 +42,7 @@ ESEMPI = [
         ("corporate-4-3.pdf", "formato 4:3"),
         ("corporate-16-10.pdf", "formato 16:10"),
         ("sections.pdf", "numerazione automatica e cromatismo delle sezioni"),
+        ("partner.pdf", "il logo di un ente partner accanto a quello UniUD"),
     ]),
     ("Lezione", [
         ("lecture.pdf", "elementi didattici: indice, colonne, callout, codice, formule, tabelle, bibliografia"),

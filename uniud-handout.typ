@@ -99,6 +99,7 @@
 #let _paper = state("uniud-paper", uniud-paper())
 #let _paper-type = state("uniud-paper-type", uniud-paper-type())
 #let _letterhead = state("uniud-letterhead", (:))
+#let _partner = state("uniud-partner", none)
 #let _display-font = state("uniud-display-font", uniud-display-font)
 #let _display-weight = state("uniud-display-weight", uniud-display-weight)
 #let _deck-started = state("uniud-handout-deck-started", false)
@@ -215,12 +216,34 @@
   let first = page-number == 1
 
   if first {
-    place(
-      top + left,
-      dx: g.mark-left,
-      dy: g.mark-top,
-      _dept-mark(g, head.at("acronym", default: none), font, weight),
-    )
+    let mark = _dept-mark(g, head.at("acronym", default: none), font, weight)
+    place(top + left, dx: g.mark-left, dy: g.mark-top, mark)
+    // Il logo del partner segue il marchio, alto quanto il sigillo, e si ferma
+    // prima del primo filetto di testata. Se intero dovrebbe rimpicciolirsi
+    // per starci, e una versione compatta c'e', va quella.
+    let partner = _partner.final()
+    if partner != none {
+      let height = g.mark-height
+      let gap = height * 0.35
+      let rule = if partner.rule { 0.75pt } else { 0pt }
+      let rule-left = g.mark-left + measure(mark).width + gap
+      let logo-left = if partner.rule { rule-left + rule + gap } else { rule-left }
+      let room = g.block1-left - gap - logo-left
+      let size = height * (partner.scale / 100%)
+      let logo = _partner-fit(partner.logo, size, room)
+      if logo.height < size * 0.999 and partner.compact != none {
+        logo = _partner-fit(partner.compact, size, room)
+      }
+      if partner.rule {
+        place(top + left, dx: rule-left, dy: g.mark-top, rect(
+          width: rule,
+          height: height,
+          fill: uniud-blue,
+          stroke: none,
+        ))
+      }
+      place(top + left, dx: logo-left, dy: g.mark-top + (height - logo.height) / 2, logo.body)
+    }
     _head-rule(g, g.block1-left, g.block1-left + g.block-width)
     _head-rule(g, g.block2-left, g.block2-left + g.block-width)
     // I due blocchi accanto ai filetti portano i dati del contenuto — corso,
@@ -349,6 +372,9 @@
   // Dati della carta intestata: acronimo, dipartimento, indirizzo, sito,
   // dicitura istituzionale.
   letterhead: (:),
+  // Logo di un ente partner accanto al marchio di dipartimento, come sulle
+  // slide.
+  partner: none,
   // Carattere e peso dei marchi composti — acronimo di dipartimento e wordmark
   // del 'segue foglio', che il manuale vuole entrambi in Gotham Bold. Chi ha
   // Gotham passa `("Gotham", "Work Sans")` e `"bold"`.
@@ -436,6 +462,7 @@
   _paper.update(g)
   _paper-type.update(t)
   _letterhead.update(letterhead)
+  _partner.update(uniud-partner(partner))
   _display-font.update(display-font)
   _display-weight.update(display-weight)
   // `--input uniud-handout-notes=no` (cioe' `--no-notes` dello script) ha

@@ -425,6 +425,33 @@ corporate type proportions hold at any ratio; only the measure changes, and a
 band height, anchor, logo widths, media positions); `uniud-type()` exposes the
 whole type scale.
 
+### Partner logo
+
+`partner` sets a second logo to the right of the UniUD one, past a thin rule, on
+every slide and on the A4 letterhead. It takes an `image(..)`, or a dictionary
+when the partner supplies several versions:
+
+```typst
+#show: uniud-theme.with(
+  partner: (
+    logo: image("partner.svg"),               // in colour, required
+    negative: image("partner-white.svg"),     // on blue and black
+    compact: image("partner-mark.svg"),       // on the slides after the cover
+    compact-negative: image("partner-mark-white.svg"),
+    scale: 100%,                              // relative to the UniUD mark
+    rule: true,
+  ),
+)
+```
+
+The UniUD logo keeps its corporate size and place. The partner's matches the
+three wordmark lines on the cover (cap line to baseline), the compact mark on
+the other slides and the seal on the letterhead, and shrinks if it would reach
+the recurring items. It is never recoloured: without a negative version, the
+colour logo sits on a white plate over blue and black.
+
+A plain string is rejected, because Typst would resolve it inside the package.
+
 ## Section slides
 
 Automatic level-1 section slides use a dedicated counter, so content slides
@@ -684,6 +711,8 @@ attached to every
   multiline and two-digit-number stress cases. The same suite renders in either
   master and at any aspect ratio.
 - `examples/sections.typ` — automatic section numbering and the colour cycle.
+- `examples/partner.typ`: a second logo beside the UniUD one, with placeholder
+  artwork. `--input partner=single` gives one colour version only.
 - `examples/lecture.typ` — a lecture using the teaching helpers: agenda, columns,
   callouts, code and output, equations, table, figure, quotation, bibliography,
   progressive reveal. `--input wide=true` renders it in the wide variant.

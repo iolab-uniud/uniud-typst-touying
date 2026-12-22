@@ -728,6 +728,7 @@ typst query --root . --field value lezione.typ "<pdfpc-file>" --one > lezione.pd
   base-size: auto,             // auto = 4,074 % dell'altezza pagina
   cap-height: 0.66,            // cap height del font, serve per le interlinee
   primary: uniud-blue,         // uniud-blue-ppt per il blu del PowerPoint
+  partner: none,               // secondo logo, vedi «Il logo di un ente partner»
   section-variant: "cycle",
   section-variants: ("blue", "black", "gray", "white"),
   section-numbering: true,
@@ -1200,6 +1201,48 @@ Le parole chiave sono `"date"`, `"author"`, `"institution"`, `"title"`,
 `"short-title"`, `"subtitle"`, `"short-subtitle"` e `""` per lasciare vuoto uno
 dei tre. `"short-title"` ricade sul titolo lungo se non ne hai dato uno.
 
+### Il logo di un ente partner
+
+Per una presentazione fatta con un altro ente, `partner` mette il suo logo a
+destra di quello UniUD, dopo un filetto, su tutte le slide e nella testata della
+dispensa A4. Il logo UniUD non cambia né misura né posizione.
+
+```typst
+#show: uniud-theme.with(
+  partner: image("logo-ente.svg"),
+  config-info(...),
+)
+```
+
+Se dell'ente hai più versioni del logo, passale in un dizionario:
+
+```typst
+#show: uniud-theme.with(
+  partner: (
+    logo: image("ente.svg"),                       // a colori, l'unica obbligatoria
+    negative: image("ente-bianco.svg"),            // per i fondi blu e neri
+    compact: image("ente-simbolo.svg"),            // per le slide dopo la copertina
+    compact-negative: image("ente-simbolo-bianco.svg"),
+    scale: 100%,                                   // altezza rispetto al logo UniUD
+    rule: true,                                    // il filetto fra i due
+  ),
+  config-info(...),
+)
+```
+
+- Senza `negative`, sui fondi blu e neri il logo a colori sta su una targhetta
+  bianca: il tema non ricolora il logo di un altro ente.
+- Senza `compact`, il logo intero va dappertutto. Nella dispensa il compatto
+  entra solo se quello intero dovrebbe rimpicciolirsi per stare prima dei
+  blocchi di testata.
+- Un logo troppo largo si riduce finché sta prima dei ricorrenti.
+- Ci vuole `image("...")`, non la sola stringa: una stringa verrebbe cercata
+  dentro il pacchetto del tema invece che accanto alla tua lezione.
+- Ritaglia i margini vuoti del file: il tema allinea il bordo dell'immagine, non
+  quello del disegno.
+
+L'uso del logo resta soggetto alle regole dell'ente che lo possiede.
+
 ### Colori
 
 Sono esportati come variabili: `uniud-blue` (`#0000ff`), `uniud-blue-ppt`
@@ -1356,7 +1399,7 @@ PowerPoint usa `#0433ff`.
 
 ## 14. Esempi
 
-Nella cartella `examples/` ci sono tre file di esempio, che sono anche la suite
+Nella cartella `examples/` ci sono quattro file di esempio, che sono anche la suite
 di test visivi del tema:
 
 | file | cosa mostra |
@@ -1364,6 +1407,7 @@ di test visivi del tema:
 | `examples/corporate.typ` | un esemplare di ogni archetipo del PowerPoint corporate, più i casi limite: titoli multiriga, numeri di sezione a due cifre |
 | `examples/sections.typ` | numerazione automatica delle sezioni, ciclo cromatico e override |
 | `examples/lecture.typ` | una lezione che usa tutti gli elementi didattici |
+| `examples/partner.typ` | il logo di un ente partner accanto a quello UniUD (`--input partner=single` con una sola versione) |
 
 I PDF già compilati si sfogliano su
 <https://iolab-uniud.github.io/uniud-typst-touying/> e sono allegati a ogni

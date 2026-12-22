@@ -45,6 +45,142 @@
 #let _seal-blue = "assets/uniud-sigillo-blu.svg"
 #let _seal-white = "assets/uniud-sigillo-bianco.svg"
 
+// -----------------------------------------------------------------------------
+// Secondo logo: l'ente partner
+// -----------------------------------------------------------------------------
+//
+// Il logo di un partner puo' stare accanto a quello UniUD, dopo un filetto
+// verticale, ovunque il tema metta un logo. Quello UniUD conserva misura e
+// posizione del manuale; il partner si adatta.
+//
+// Il tema non ricolora mai il logo altrui: sui fondi scuri vuole la versione
+// negativa e, se non c'e', mette quella a colori su una targhetta bianca.
+
+#let _partner-files = ("logo", "negative", "compact", "compact-negative")
+#let _partner-keys = _partner-files + ("scale", "rule")
+
+// Una stringa arriverebbe a `image` da dentro il pacchetto, che la cercherebbe
+// fra i propri file: si ferma qui, con un messaggio che dice cosa scrivere.
+#let _partner-art(key, value) = {
+  if value == none or type(value) == content { return value }
+  if type(value) == str {
+    panic(
+      "partner: `" + key + "` e' una stringa, ma i percorsi si risolvono "
+        + "dentro il pacchetto; passare image(\"" + value + "\")",
+    )
+  }
+  image(value) // bytes, o un `path` da Typst 0.15
+}
+
+/// Porta il parametro `partner` del tema alla forma completa.
+#let uniud-partner(value) = {
+  if value == none { return none }
+  let spec = if type(value) == dictionary { value } else { (logo: value) }
+  for key in spec.keys() {
+    assert(
+      key in _partner-keys,
+      message: "partner: chiave " + repr(key) + " sconosciuta; ammesse: "
+        + _partner-keys.join(", "),
+    )
+  }
+  assert("logo" in spec, message: "partner: manca `logo`, la versione a colori")
+  let art = (:)
+  for key in _partner-files {
+    art.insert(key, _partner-art(key, spec.at(key, default: none)))
+  }
+  (..art, scale: spec.at("scale", default: 100%), rule: spec.at("rule", default: true))
+}
+
+// Quale versione va sul posto: `compact` ripiega sul logo intero, e un
+// negativo mancante su quello a colori, da mettere sulla targhetta.
+#let _partner-pick(partner, compact: false, dark: false) = {
+  let (positive, negative) = (partner.logo, partner.negative)
+  if compact {
+    // Un compatto senza il suo negativo va sulla targhetta: il negativo del
+    // logo intero sarebbe un disegno diverso.
+    if partner.compact != none { (positive, negative) = (partner.compact, none) }
+    if partner.compact-negative != none { negative = partner.compact-negative }
+  }
+  if dark and negative != none { (art: negative, plate: false) } else {
+    (art: positive, plate: dark)
+  }
+}
+
+// Il logo alto `height`, o meno se non sta in `max-width`. Si scala il
+// contenuto invece di reimpostarne la larghezza, cosi' va bene qualunque
+// `image(..)` e i file vettoriali restano tali. `block` e non `box`: i `box`
+// passano dal controllo di larghezza del tema. Vuole un `context`.
+#let _partner-fit(art, height, max-width, plate: false) = {
+  let natural = measure(art)
+  assert(
+    natural.width > 0pt and natural.height > 0pt,
+    message: "partner: il logo non ha dimensioni proprie; togliere le misure relative da image(..)",
+  )
+  let pad = if plate { height * 0.12 } else { 0pt }
+  let k = calc.min(
+    (height - 2 * pad) / natural.height,
+    calc.max(0pt, max-width - 2 * pad) / natural.width,
+  )
+  let (w, h) = (natural.width * k, natural.height * k)
+  let drawn = scale(
+    x: k * 100%,
+    y: k * 100%,
+    origin: top + left,
+    reflow: true,
+    block(width: natural.width, height: natural.height, art),
+  )
+  (
+    width: w + 2 * pad,
+    height: h + 2 * pad,
+    body: block(
+      width: w + 2 * pad,
+      height: h + 2 * pad,
+      fill: if plate { uniud-white },
+      radius: if plate { pad } else { 0pt },
+      inset: pad,
+      drawn,
+    ),
+  )
+}
+
+// Geometria dei loghi UniUD, in frazioni del file: `aspect` altezza su
+// larghezza, `right` bordo destro del disegno (il PNG compatto ha un margine),
+// `top` e `height` la fascia che spetta al partner. Per il logo esteso va dalle
+// maiuscole di "UNIVERSITÀ" alla linea di base di "DI UDINE"; per il compatto
+// e' tutto il disegno.
+#let _full-box = (aspect: 402 / 1108, right: 1.0, top: 24 / 402, height: 292 / 402)
+#let _compact-box = (aspect: 177 / 827, right: 798 / 827, top: 17 / 177, height: 141 / 177)
+
+/// Logo UniUD largo `width` e, se c'e', il partner alla sua destra, il tutto
+/// entro `max-width`. Vuole un `context`.
+#let _logo-lockup(file, width, partner, max-width) = {
+  if partner == none { return image(file, width: width) }
+  let compact = file in (_compact-logo-blue, _compact-logo-white)
+  let dark = file in (_compact-logo-white, _full-logo-white)
+  let g = if compact { _compact-box } else { _full-box }
+  let uniud-height = width * g.aspect
+  let band = uniud-height * g.height
+  let gap = band * (if compact { 0.36 } else { 0.22 })
+  let rule = if partner.rule { band * 0.025 } else { 0pt }
+  let rule-left = width * g.right + gap
+  let logo-left = if partner.rule { rule-left + rule + gap } else { rule-left }
+  let (art, plate) = _partner-pick(partner, compact: compact, dark: dark)
+  let mark = _partner-fit(art, band * (partner.scale / 100%), max-width - logo-left, plate: plate)
+  let top-edge = uniud-height * g.top
+  block(width: logo-left + mark.width, height: uniud-height, {
+    place(top + left, image(file, width: width))
+    if partner.rule {
+      place(top + left, dx: rule-left, dy: top-edge, rect(
+        width: rule,
+        height: band,
+        fill: if dark { uniud-white } else { uniud-blue },
+        stroke: none,
+      ))
+    }
+    place(top + left, dx: logo-left, dy: top-edge + (band - mark.height) / 2, mark.body)
+  })
+}
+
 // Carattere dei marchi composti tipograficamente (acronimo di dipartimento,
 // wordmark del 'segue foglio'). Il manuale vuole Gotham, ma prescrive esso
 // stesso Work Sans come sostituto d'ufficio (p. 045); chi ha Gotham installato

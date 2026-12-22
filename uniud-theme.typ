@@ -373,13 +373,32 @@
   )
 }
 
-// The logo, on the corner given by `logo-align`.
+// The logo, on the corner given by `logo-align`, with the partner's beside it
+// when the theme has one. A partner logo too wide for the room left is scaled
+// down: in style "02" the recurring items share the top of the slide, and the
+// lockup stops short of the first one. The same limit holds on the slides
+// without them, so the logo does not change size from slide to slide.
 #let _logo(self, file, x, y, width) = {
   let g = self.store.uniud-layout
-  if g.logo-align == right {
-    place(top + right, dx: -_pc(x), dy: _pc(y), image(file, width: _pc(width)))
+  let partner = self.store.at("partner", default: none)
+  let limit = if g.band-height > 0 and g.logo-align != right {
+    _col(g, g.meta-blocks.first().first()) - 1.5
   } else {
-    place(top + left, dx: _pc(x), dy: _pc(y), image(file, width: _pc(width)))
+    100 - g.h-margin
+  }
+  let art = if partner == none { image(file, width: _pc(width)) } else {
+    // The lockup derives its heights from the width, so it needs lengths.
+    layout(size => _logo-lockup(
+      file,
+      size.width * width / 100,
+      partner,
+      size.width * (limit - x) / 100,
+    ))
+  }
+  if g.logo-align == right {
+    place(top + right, dx: -_pc(x), dy: _pc(y), art)
+  } else {
+    place(top + left, dx: _pc(x), dy: _pc(y), art)
   }
 }
 
@@ -2412,6 +2431,12 @@
 ///   covers, section slides and the image layouts keep their corporate
 ///   placement either way. `#show: wide-mode(..)` switches it mid-deck and the
 ///   explicit slides take a `wide:` argument of their own.
+/// - partner: second logo, set to the right of the UniUD one on every slide and
+///   on the handout's letterhead. `none`, an `image(..)`, or a dictionary:
+///   `logo` (in colour, required), `negative` (for blue and black grounds),
+///   `compact` and `compact-negative` (for the slides after the cover),
+///   `scale` (100% matches the UniUD mark) and `rule` (the line in between).
+///   Without a negative, the colour logo sits on a white plate.
 #let uniud-theme(
   style: "02",
   aspect-ratio: "16-9",
@@ -2423,6 +2448,9 @@
   layout: auto,
   type-scale: auto,
   primary: uniud-blue,
+  // Logo di un ente partner accanto a quello UniUD: `image("logo.svg")`, o un
+  // dizionario con le versioni per fondi scuri e spazi stretti.
+  partner: none,
   section-variant: "cycle",
   section-variants: ("blue", "black", "gray", "white"),
   section-numbering: true,
@@ -2562,6 +2590,7 @@
     config-store(
       uniud-layout: layout,
       uniud-type: t,
+      partner: uniud-partner(partner),
       section-variant: section-variant,
       section-variants: section-variants,
       section-numbering: section-numbering,

@@ -42,6 +42,7 @@ Le colonne con passi cambiano comportamento, e si vede nei mazzi già scritti: s
 
 ## Non rilasciato
 
+- Logo di un ente partner accanto a quello UniUD, sulle slide e nella testata della dispensa A4: `partner: image("logo.svg")` nel tema, oppure un dizionario con le versioni per fondi scuri (`negative`) e per le slide dopo la copertina (`compact`, `compact-negative`), più `scale` e `rule`. Senza negativo il logo a colori sta su una targhetta bianca. Il default è `none` e non cambia niente nei mazzi esistenti.
 - Nuovi elementi, raccolti dai preamboli dei corsi che li ridefinivano ciascuno per conto proprio: `credited-figure` (immagine con riga di credito), `flow` e `roadmap` (catene di passi e mappa del corso, con i mattoni `flow-node`, `flow-arrow`, `flow-arrow-labelled` per le composizioni a mano), `badge` e `slide-tag` (etichette nei colori del manuale, in alto a destra all'altezza del titolo e nel flusso nella dispensa), `underline-at` e `uniud-is-handout`.
 - `#wooclap()` senza codice usa quello della lezione in cui si trova: in una dispensa che concatena più lezioni prendeva per tutte il codice dell'ultima.
 - I callout in stile `"panel"` non costano spazio: il fondo occupa la spaziatura che c'era già intorno al blocco e i margini interni sono stretti. Sulle lezioni di due corsi reali gli overflow restano quelli della 0.5.
