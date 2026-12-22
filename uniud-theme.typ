@@ -1497,13 +1497,19 @@
 ///   `callout-style`, "panel" unless set otherwise.
 #let callout(title: none, accent: uniud-blue, fill: auto, style: auto, body) = {
   if style != auto { _check-callout-style(style) }
-  context _callout(
+  // Lo stile e la spaziatura si leggono in un `context`, che pero' nasconde a
+  // Touying i passi del corpo: un `#pause` li' dentro ferma la compilazione, e
+  // in una colonna il testo sparisce. Il corpo resta quindi in un blocco
+  // qualunque, che Touying attraversa, e la cornice arriva dopo, da una regola
+  // `show`, quando i passi sono gia' risolti.
+  show <uniud-callout>: it => context _callout(
     if style == auto { _callout-style.get() } else { style },
     title,
     accent,
     fill,
-    body,
+    it.body,
   )
+  [#block(body)<uniud-callout>]
 }
 
 // -----------------------------------------------------------------------------
