@@ -1,6 +1,6 @@
 # Changelog
 
-## Non rilasciato
+## 0.7.2 - 2026-12-22
 
 - Un callout con dei passi (`#pause`, `focus-list`, `#uncover`...) ha di nuovo la cornice dal primo passo: dalla 0.7.0 filetto, etichetta e fondo comparivano solo all'ultimo.
 - Una `focus-list` o un `code-box` con `steps:` che viene dopo un `#pause`, o nella seconda colonna di un `side-by-side`, resta nascosta fino al suo turno. Prima si vedeva già, in secondo piano, mentre il testo intorno era ancora coperto. Con uno `start:` esplicito resta visibile dal primo passo.
@@ -61,7 +61,7 @@ Le colonne con passi cambiano comportamento, e si vede nei mazzi già scritti: s
 - Il wordmark UNI/UD del «segue foglio» ora usa lo stesso peso Gotham Bold (o Work Sans SemiBold) dell'acronimo di dipartimento, anziché un peso diverso non conforme al manuale
 - Aggiunto il parametro `display-weight` al tema handout per impostare esplicitamente il peso dei marchi composti quando si usa Gotham
 
-## Non rilasciato
+## 0.7.2 - 2026-12-22
 
 - Nuovi elementi, raccolti dai preamboli dei corsi che li ridefinivano ciascuno per conto proprio: `credited-figure` (immagine con riga di credito), `flow` e `roadmap` (catene di passi e mappa del corso, con i mattoni `flow-node`, `flow-arrow`, `flow-arrow-labelled` per le composizioni a mano), `badge` e `slide-tag` (etichette nei colori del manuale, in alto a destra all'altezza del titolo e nel flusso nella dispensa), `underline-at` e `uniud-is-handout`.
 - `#wooclap()` senza codice usa quello della lezione in cui si trova: in una dispensa che concatena più lezioni prendeva per tutte il codice dell'ultima.
