@@ -12,7 +12,7 @@ corporate, scostamenti dal manuale, scelte di design.
 
 ## Requirements
 
-Typst 0.13.1+, Touying 0.7.4 and zebra 0.1.0 (the QR codes of `#wooclap`, drawn
+Typst 0.15.0+, Touying 0.8.1 and zebra 0.1.0 (the QR codes of `#wooclap`, drawn
 with Typst's own curves — no WASM plugin), which Typst downloads on its own. Both fonts
 the theme needs ship in `fonts/`, under the SIL Open Font License:
 
@@ -68,7 +68,7 @@ assembles both zips into `dist/`, which is exactly what CI does.
 ## Basic use
 
 ```typst
-#import "@preview/touying:0.7.4": *
+#import "@preview/touying:0.8.1": *
 #import "uniud-theme.typ": *
 
 #show: uniud-theme.with(
@@ -779,7 +779,7 @@ assets and also publishes them to GitHub Pages, replacing the site, so
 shows the current version.
 
 `release.yml` is the only workflow and it runs on `vX.Y.Z` tags only — nothing is
-built on an ordinary push. It compiles the examples with Typst 0.13.1 first, the
+built on an ordinary push. It compiles the examples with Typst 0.15.0 first, the
 minimum `typst.toml` declares, then builds and publishes the release with 0.15.1:
 example PDFs, both zips, thumbnail — then builds the site with
 `scripts/build-site.py` (index, guide, technical reference, PDFs) and deploys it

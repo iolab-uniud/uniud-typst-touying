@@ -4,7 +4,7 @@
 //
 //   uv run --with seaborn scripts/run-code.py --root . examples/code.typ
 
-#import "@preview/touying:0.7.4": *
+#import "@preview/touying:0.8.1": *
 #import "../uniud-theme.typ": *
 
 #show: uniud-theme.with(

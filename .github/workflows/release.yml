@@ -12,17 +12,17 @@ permissions:
   contents: write
 
 jobs:
-  # typst.toml dichiara `compiler = "0.13.1"`: se con quella versione il tema
+  # typst.toml dichiara `compiler = "0.15.0"`: se con quella versione il tema
   # non compila la dichiarazione è falsa, e la release non deve partire.
   compatibilita:
-    name: Typst 0.13.1 (minimo dichiarato)
+    name: Typst 0.15.0 (minimo dichiarato)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
-      - name: Installa Typst 0.13.1
+      - name: Installa Typst 0.15.0
         run: |
-          curl -fsSL "https://github.com/typst/typst/releases/download/v0.13.1/typst-x86_64-unknown-linux-musl.tar.xz" | tar -xJ
+          curl -fsSL "https://github.com/typst/typst/releases/download/v0.15.0/typst-x86_64-unknown-linux-musl.tar.xz" | tar -xJ
           echo "$PWD/typst-x86_64-unknown-linux-musl" >> "$GITHUB_PATH"
 
       - name: Compila gli esempi e impacchetta

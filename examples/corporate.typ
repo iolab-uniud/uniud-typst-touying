@@ -6,7 +6,7 @@
 //   typst compile --root .. --input ratio=4-3 corporate.typ corporate-4-3.pdf
 //   typst compile --root .. --input style=01 corporate.typ corporate-01.pdf
 
-#import "@preview/touying:0.7.4": *
+#import "@preview/touying:0.8.1": *
 #import "../uniud-theme.typ": *
 
 // Change to "16-10" or "4-3" to test the same normalized layouts

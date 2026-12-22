@@ -8,7 +8,7 @@
 //   single  one colour logo, on a white plate over blue and black
 //   none    the plain UniUD theme
 
-#import "@preview/touying:0.7.4": *
+#import "@preview/touying:0.8.1": *
 #import "../uniud-theme.typ": *
 
 #let color = image("assets/partner-color.svg")

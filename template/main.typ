@@ -8,7 +8,7 @@
 //   typst watch --font-path fonts main.typ
 // oppure installali una volta sola nel sistema.
 
-#import "@preview/touying:0.7.4": *
+#import "@preview/touying:0.8.1": *
 #import "@local/uniud-touying:0.6.0": *
 
 #show: uniud-theme.with(

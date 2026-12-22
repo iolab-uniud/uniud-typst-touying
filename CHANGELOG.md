@@ -42,6 +42,7 @@ Le colonne con passi cambiano comportamento, e si vede nei mazzi già scritti: s
 
 ## Non rilasciato
 
+- **Touying 0.8.1, e quindi Typst 0.15.0 come minimo.** I mazzi devono importare `@preview/touying:0.8.1`. Cambia un comportamento di Touying: un `#pause` dopo `#uncover`, `#only` o `#alternatives` conta un solo passo e non salta più quelli che hanno prenotato; dove serviva il salto si scrive `#jump(2, relative: true)`. Dopo una `focus-list`, dopo un `code-box(steps:)` e fra colonne con passi tutto resta come prima: lì il salto lo fa il tema.
 - Stile matplotlib e seaborn nella corporate image: `scripts/uniud.mplstyle` e il modulo `scripts/uniud_mpl.py`, che aggiunge Work Sans e le scale di colore `uniud`, `uniud_gray` e `uniud_div`. I grafici dei `run-box` lo usano da soli; `run-code.py --style none` lo toglie.
 - Nuovo `run-box`: codice SQL o Python eseguito, con il risultato accanto (testo, tabella o grafico matplotlib). Typst non lancia programmi, quindi i blocchi li esegue `scripts/run-code.py lezione.typ`, che scrive un file JSON da passare al tema con `run-results: json("lezione.run.json")`. Le query girano su una copia in memoria del database, `session:` fa proseguire un blocco dall'altro e `error: true` dichiara un errore voluto; ogni altro errore ferma lo script.
 - Nella dispensa A4 un `code-box` con `steps:` spariva: ora resta il codice, senza evidenziazioni.

@@ -23,7 +23,7 @@ c'è il [README](README.md).
 
 ## 1. Preparazione
 
-Servono Typst 0.13 o successivo e due font:
+Servono Typst 0.15 o successivo e due font:
 
 - **Work Sans** — è il carattere corporate (il manuale lo indica come
   sostituto di Gotham e LL Circular). Va installato: si scarica da Google
@@ -42,7 +42,7 @@ dimentichi dell'opzione. Touying viene scaricato da Typst al primo utilizzo.
 Il file più corto che compila:
 
 ```typst
-#import "@preview/touying:0.7.4": *
+#import "@preview/touying:0.8.1": *
 #import "uniud-theme.typ": *
 
 #show: uniud-theme.with(
@@ -713,6 +713,11 @@ funzioni di Touying (`#meanwhile`, `#only`, `#uncover`, i contatori di
 sottoslide): il tema non le tocca.
 
 ### Enfasi temporanea su un frammento
+
+Un `#pause` che segue una `focus-list` o un `code-box` con `steps:` scatta quando
+la lista o il codice hanno finito i loro passi. Dopo un `#uncover` o un `#only`
+invece conta un solo clic, qualunque passo abbiano prenotato: se deve arrivare
+più tardi, si scrive `#jump(2, relative: true)`.
 
 `#pause` rivela; queste quattro funzioni invece *cambiano* un frammento che sta
 già sulla slide, solo nei passi indicati, e poi lo lasciano tornare com'era.

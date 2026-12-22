@@ -4,7 +4,7 @@
 // The text right after a `=` heading becomes the section subtitle; ordinary
 // content lives under a `==` heading.
 
-#import "@preview/touying:0.7.4": *
+#import "@preview/touying:0.8.1": *
 #import "../uniud-theme.typ": *
 
 #show: uniud-theme.with(

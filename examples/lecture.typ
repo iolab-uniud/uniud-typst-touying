@@ -7,7 +7,7 @@
 //   typst compile --root .. --input wide=true lecture.typ lecture-wide.pdf
 //   typst compile --root .. --input handout=true lecture.typ lecture-handout.pdf
 
-#import "@preview/touying:0.7.4": *
+#import "@preview/touying:0.8.1": *
 #import "../uniud-theme.typ": *
 
 #show: uniud-theme.with(

@@ -1,5 +1,5 @@
 // =============================================================================
-// UniUD corporate theme for Touying 0.7.4
+// UniUD corporate theme for Touying 0.8.1
 // =============================================================================
 //
 // Reference: "Manuale di identità visiva UniUD", sections 3.1 and 3.2, and the
@@ -40,7 +40,7 @@
 // 473.56 pt high at 16:9 and 595.28 pt at 4:3, so a fixed pt value would make
 // the corporate proportions drift from one aspect ratio to the next.
 
-#import "@preview/touying:0.7.4": *
+#import "@preview/touying:0.8.1": *
 // QR disegnati con le curve native di Typst: niente plugin WASM, niente
 // immagini da tenere aggiornate a mano.
 #import "@preview/zebra:0.1.0": qrcode
@@ -588,7 +588,7 @@
       }
       let too-tall(k) = {
         let h = size.height / k
-        measure(width: size.width / k, height: h, measured).height > h - 0.25pt
+        std.measure(width: size.width / k, height: h, measured).height > h - 0.25pt
       }
       if not too-tall(1.0) {
         body
@@ -715,6 +715,166 @@
 }
 
 // -----------------------------------------------------------------------------
+// Colonne con passi
+// -----------------------------------------------------------------------------
+
+// Touying svolge le colonne di una griglia come un unico flusso, ma senza
+// separarle: dopo l'ultimo passo della colonna a sinistra quella a destra
+// riparte dallo stesso passo, e una `focus-list` (che non fa avanzare il
+// contatore) parte addirittura insieme a quella accanto. Il risultato sono
+// colonne che avanzano in parallelo. Un `#pause` in testa alla colonna
+// successiva le mette in fila: Touying lo fa scattare dopo l'intero
+// intervallo di cio' che precede, liste a fuoco comprese.
+//
+// Il `#pause` si inserisce solo tra colonne che hanno passi entrambe: una
+// colonna statica (un'immagine, un testo fisso) non deve aspettare, e un
+// passo in piu' in fondo alla slide produrrebbe una sottoslide vuota.
+
+#let _is-sequence(it) = type(it) == content and it.func() == [].func()
+
+#let _is-meta(it, kind) = (
+  type(it) == content
+    and it.func() == metadata
+    and type(it.value) == dictionary
+    and it.value.at("kind", default: none) == kind
+)
+
+// La colonna contiene marcatori di Touying (pause, meanwhile, wrapper)?
+#let _has-steps(body) = (
+  type(body) == content and repr(body).contains("kind: \"touying-")
+)
+
+// La colonna si apre con un salto esplicito (`#meanwhile`, `#jump`)? Allora
+// la sua tempistica l'ha gia' decisa l'autore.
+#let _starts-with-jump(body) = {
+  let children = if type(body) != content {
+    ()
+  } else if _is-sequence(body) {
+    body.children
+  } else {
+    (body,)
+  }
+  let first = children
+    .filter(c => (
+      type(c) != content
+        or c.func() not in ([ ].func(), parbreak, linebreak)
+          and not (_is-meta(c, "touying-fn-wrapper") and c.value.advances-flow)
+    ))
+    .at(0, default: none)
+  (
+    type(first) == content
+      and first.func() == metadata
+      and type(first.value) == dictionary
+      and first.value.at("kind", default: none) == "touying-jump/pause/meanwhile"
+  )
+}
+
+// Dalla 0.8 un `#pause` non salta piu' oltre i passi riservati da cio' che lo
+// precede (`uncover`, `only`, una `focus-list`...). Per i componenti che
+// scorrono da soli, come `focus-list` e `code-box(steps:)`, il salto serve:
+// senza, il `#pause` che segue scatterebbe a lista ancora in corso. L'opzione
+// `advances-flow` di Touying non va bene, perche' nasconde fino all'ultimo passo
+// anche il testo che segue *senza* `#pause`. Quei componenti lasciano quindi
+// un segno con la propria durata, e qui si sposta il solo `#pause`.
+#let _span-mark(last) = metadata((kind: "uniud-span", last: last))
+
+// Durate ancora in corso dopo `it`: quelle relative (funzioni) valgono solo se
+// dopo non c'e' gia' stato un salto. Con `all` si contano anche quelle di ogni
+// altro componente di Touying (serve fra colonne) e le assolute restano sempre.
+#let _open-spans(it, open: (), all: false) = {
+  if type(it) == array {
+    it.fold(open, (acc, x) => _open-spans(x, open: acc, all: all))
+  } else if type(it) != content {
+    open
+  } else if _is-meta(it, "touying-jump/pause/meanwhile") {
+    if all { open.filter(s => type(s) == int) } else { () }
+  } else if _is-meta(it, "uniud-span") {
+    open + (it.value.last,)
+  } else if all and _is-meta(it, "touying-fn-wrapper") {
+    let last = it.value.last-subslide
+    if last == none { open } else { open + (last,) }
+  } else if it.func() == metadata {
+    open
+  } else {
+    _open-spans(it.fields().values(), open: open, all: all)
+  }
+}
+
+// C'e' un componente che lascia il segno?
+#let _has-span(it) = type(it) == content and repr(it).contains("uniud-span")
+
+// Porta il contatore all'ultimo passo di `spans`, senza mostrare nulla.
+#let _advance-past(spans) = touying-fn-wrapper(
+  (self: none) => none,
+  advances-flow: true,
+  last-subslide: now => (
+    calc.max(
+      now,
+      ..spans.map(s => if type(s) == function { s(now).first() } else { s }),
+    ),
+    (:),
+  ),
+)
+
+#let _walk-pauses(it, pending) = {
+  if _is-meta(it, "touying-jump/pause/meanwhile") {
+    let ahead = it.value.relative and it.value.n > 0
+    return (if ahead and pending.len() > 0 { _advance-past(pending) + it } else { it }, ())
+  }
+  if _is-sequence(it) {
+    let out = ()
+    for child in it.children {
+      let (new, left) = _walk-pauses(child, pending)
+      out.push(new)
+      pending = left
+    }
+    return (out.sum(default: []), pending)
+  }
+  if type(it) == content and it.func() == text(red)[].func() {
+    let (new, left) = _walk-pauses(it.child, pending)
+    return ((it.func())(new, it.styles), left)
+  }
+  (it, _open-spans(it, open: pending))
+}
+
+#let _settle-pauses(body) = {
+  if not _has-span(body) { body } else { _walk-pauses(body, ()).first() }
+}
+
+#let _sequence-columns(bodies, parallel: false) = {
+  // Il segno di una colonna vale anche per il `#pause` che apre la successiva.
+  let pending = ()
+  let settled = ()
+  for body in bodies {
+    let (new, left) = if not _has-span(body) and (pending.len() == 0 or not _has-steps(body)) {
+      (body, pending)
+    } else {
+      _walk-pauses(body, pending)
+    }
+    settled.push(new)
+    pending = left
+  }
+  let originals = bodies
+  let bodies = settled
+  if parallel { return bodies }
+  let seen-steps = false
+  let spans = ()
+  let out = ()
+  for (body, original) in bodies.zip(originals) {
+    let steps = _has-steps(body)
+    if steps and seen-steps and not _starts-with-jump(body) {
+      out.push([#if spans.len() > 0 { _advance-past(spans) }#pause#body])
+      spans = ()
+    } else {
+      out.push(body)
+    }
+    spans = _open-spans(original, open: spans, all: true)
+    seen-steps = seen-steps or steps
+  }
+  out
+}
+
+// -----------------------------------------------------------------------------
 // Slide plumbing
 // -----------------------------------------------------------------------------
 
@@ -763,65 +923,7 @@
   )
   let common-config = if freeze { config-common(freeze-slide-counter: true) } else { (:) }
   let self = utils.merge-dicts(self, common-config, page-config, config)
-  touying-slide(self: self, config: config, body)
-}
-
-// -----------------------------------------------------------------------------
-// Colonne con passi
-// -----------------------------------------------------------------------------
-
-// Touying svolge le colonne di una griglia come un unico flusso, ma senza
-// separarle: dopo l'ultimo passo della colonna a sinistra quella a destra
-// riparte dallo stesso passo, e una `focus-list` (che non fa avanzare il
-// contatore) parte addirittura insieme a quella accanto. Il risultato sono
-// colonne che avanzano in parallelo. Un `#pause` in testa alla colonna
-// successiva le mette in fila: Touying lo fa scattare dopo l'intero
-// intervallo di cio' che precede, liste a fuoco comprese.
-//
-// Il `#pause` si inserisce solo tra colonne che hanno passi entrambe: una
-// colonna statica (un'immagine, un testo fisso) non deve aspettare, e un
-// passo in piu' in fondo alla slide produrrebbe una sottoslide vuota.
-
-// La colonna contiene marcatori di Touying (pause, meanwhile, wrapper)?
-#let _has-steps(body) = (
-  type(body) == content and repr(body).contains("kind: \"touying-")
-)
-
-// La colonna si apre con un salto esplicito (`#meanwhile`, `#jump`)? Allora
-// la sua tempistica l'ha gia' decisa l'autore.
-#let _starts-with-jump(body) = {
-  let children = if type(body) != content {
-    ()
-  } else if utils.is-sequence(body) {
-    body.children
-  } else {
-    (body,)
-  }
-  let first = children
-    .filter(c => type(c) != content or c.func() not in ([ ].func(), parbreak, linebreak))
-    .at(0, default: none)
-  (
-    type(first) == content
-      and first.func() == metadata
-      and type(first.value) == dictionary
-      and first.value.at("kind", default: none) == "touying-jump/pause/meanwhile"
-  )
-}
-
-#let _sequence-columns(bodies, parallel: false) = {
-  if parallel { return bodies }
-  let seen-steps = false
-  let out = ()
-  for body in bodies {
-    let steps = _has-steps(body)
-    if steps and seen-steps and not _starts-with-jump(body) {
-      out.push([#pause#body])
-    } else {
-      out.push(body)
-    }
-    seen-steps = seen-steps or steps
-  }
-  out
+  touying-slide(self: self, config: config, _settle-pauses(body))
 }
 
 /// Generic content slide: blue band plus the corporate text area
@@ -1085,7 +1187,7 @@
     }
   ]
 
-  touying-slide(self: self, config: config, main-body)
+  touying-slide(self: self, config: config, _settle-pauses(main-body))
 })
 
 // -----------------------------------------------------------------------------
@@ -1520,7 +1622,7 @@
     fill,
     it.body,
   )
-  [#block(body)<uniud-callout>]
+  [#block(_settle-pauses(body))<uniud-callout>]
 }
 
 // -----------------------------------------------------------------------------
@@ -1599,7 +1701,7 @@
 //   `override` lo stesso stile applicato a un'altra stringa (per misurare);
 // - frame(i, h, body): la cornice del passo i, alta h.
 #let _flow-row(n, label, frame, arrow, gutter, height, inset-x) = layout(size => {
-  let aw = measure(arrow).width
+  let aw = std.measure(arrow).width
   let w = (size.width - (n - 1) * (aw + 2 * gutter.to-absolute())) / n
   let room = w - 2 * inset-x.to-absolute()
   // `label(i, 1.0)` porta con se' corpo e peso del testo: si misura ogni
@@ -1607,14 +1709,14 @@
   let widest = calc.max(0pt, ..range(n).map(i => {
     let lab = label(i, 1.0)
     let words = _plain-text(lab).split(regex("\\s+")).filter(w => w != "")
-    calc.max(0pt, ..words.map(w => measure(label(i, 1.0, override: w)).width))
+    calc.max(0pt, ..words.map(w => std.measure(label(i, 1.0, override: w)).width))
   }))
   let k = if widest > room { room / widest } else { 1.0 }
   let node(i, h) = frame(i, h, label(i, k))
   let h = if height != auto {
     height
   } else {
-    calc.max(..range(n).map(i => measure(node(i, auto), width: w).height))
+    calc.max(..range(n).map(i => std.measure(node(i, auto), width: w).height))
   }
   let cells = ()
   for i in range(n) {
@@ -1936,6 +2038,7 @@
       ..args,
       body,
     )
+    _span-mark(now => (now + steps.len() - 1,))
   } else {
     touying-fn-wrapper(
       _code-steps-fn,
@@ -1945,6 +2048,7 @@
       ..args,
       body,
     )
+    _span-mark(start + steps.len() - 1)
   }
 }
 
@@ -1999,7 +2103,7 @@
 )
 
 // A veil laid *over* the content, sized to it. Written by hand rather than with
-// Touying's `cover-with-rect`, which on Typst 0.13 evaluates the `title` element
+// Touying's `cover-with-rect`, which evaluates the `title` element
 // and so is unusable there.
 //
 // The height has to be measured: in a block without one, 100% is all the room
@@ -2026,7 +2130,7 @@
     it.body
     place(top + left, dy: -.15em, layout(size => over(
       width: 100%,
-      height: measure(width: size.width, it.body).height + .4em,
+      height: std.measure(width: size.width, it.body).height + .4em,
     )))
   })
   [#block(body)<uniud-veil>]
@@ -2126,11 +2230,7 @@
 // glieli nasconde.
 #let _dim-at-fn(self: none, subslides: (), alpha: 30%, blur: false, body) = {
   if self.store.at("flat", default: false) { return body }
-  if utils.check-visible(self.subslide, subslides) {
-    dimmed(body, alpha: alpha, blur: blur)
-  } else {
-    body
-  }
+  utils.effect(self: self, dimmed.with(alpha: alpha, blur: blur), subslides, body)
 }
 
 #let dim-at(subslides, body, alpha: 30%, blur: false) = touying-fn-wrapper(
@@ -2144,7 +2244,7 @@
 
 // The items of a list / enum / terms, whichever way it was written.
 #let _reveal-items(cont) = {
-  if utils.is-sequence(cont) {
+  if _is-sequence(cont) {
     cont.children.filter(c => (
       type(c) == content and c.func() in (list.item, enum.item, terms.item)
     ))
@@ -2155,14 +2255,26 @@
   }
 }
 
+// Un elemento di lista con un altro corpo, conservando il numero se l'ha.
+#let _rebuild(item, body) = {
+  let fields = item.fields()
+  let _ = fields.remove("body")
+  let _ = fields.remove("label", default: none)
+  if fields.at("number", default: none) != none {
+    enum.item(fields.number, body)
+  } else {
+    (item.func())(body)
+  }
+}
+
 // Rebuild the container with the styled items, keeping its own settings.
 #let _reveal-restyle(cont, style) = {
   let one(item, time) = if item.func() == terms.item {
     terms.item(style(time, item.term), style(time, item.description))
   } else {
-    utils.reconstruct(item, style(time, item.body))
+    _rebuild(item, style(time, item.body))
   }
-  if utils.is-sequence(cont) {
+  if _is-sequence(cont) {
     let i = 0
     let out = ()
     for child in cont.children {
@@ -2175,10 +2287,10 @@
     }
     out.sum(default: [])
   } else {
-    utils.reconstruct-table-like(
-      cont,
-      cont.children.enumerate().map(((i, item)) => one(item, i)),
-    )
+    let fields = cont.fields()
+    let _ = fields.remove("children")
+    let _ = fields.remove("label", default: none)
+    (cont.func())(..fields, ..cont.children.enumerate().map(((i, item)) => one(item, i)))
   }
 }
 
@@ -2248,6 +2360,7 @@
       ..args,
       body,
     )
+    _span-mark(now => (now + n - 1,))
   } else {
     touying-fn-wrapper(
       _focus-list-fn,
@@ -2256,6 +2369,7 @@
       ..args,
       body,
     )
+    _span-mark(start + n - 1)
   }
 }
 
