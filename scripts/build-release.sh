@@ -64,7 +64,7 @@ PRJ="$OUT/progetto/$NAME-$VERSION"
 mkdir -p "$PRJ"
 cp uniud-theme.typ uniud-tokens.typ uniud-handout.typ GUIDA.md LICENSE "$PRJ/"
 cp -R assets fonts "$PRJ/"
-mkdir -p "$PRJ/scripts" && cp scripts/run-code.py "$PRJ/scripts/"
+mkdir -p "$PRJ/scripts" && cp scripts/run-code.py scripts/uniud_mpl.py scripts/uniud.mplstyle "$PRJ/scripts/"
 # La configurazione dell'editor viaggia col progetto, come per `typst init`.
 cp -R template/.vscode "$PRJ/"
 sed -e 's|#import "@local/uniud-touying:[0-9.]*": \*|#import "uniud-theme.typ": *|' \

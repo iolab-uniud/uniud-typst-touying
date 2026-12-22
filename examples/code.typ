@@ -2,7 +2,7 @@
 //
 // I risultati stanno in `code.run.json`. Dopo aver cambiato un blocco:
 //
-//   uv run --with matplotlib scripts/run-code.py --root . examples/code.typ
+//   uv run --with seaborn scripts/run-code.py --root . examples/code.typ
 
 #import "@preview/touying:0.7.4": *
 #import "../uniud-theme.typ": *
@@ -118,16 +118,31 @@
   ```
 ]
 
-== Un grafico
+== Un grafico nello stile d'Ateneo
 
-#run-box(columns: (1fr, 1fr))[
+#run-box(columns: (5fr, 4fr))[
   ```python
   import matplotlib.pyplot as plt
 
-  plt.figure(figsize=(4, 2.6))
-  plt.plot([1, 2, 3, 4], [1, 4, 9, 16],
-           color="#0000ff", marker="o")
-  plt.xlabel("n")
-  plt.ylabel("n al quadrato")
+  mesi = ["gen", "feb", "mar", "apr", "mag"]
+  plt.plot(mesi, [12, 15, 14, 19, 23], label="Udine")
+  plt.plot(mesi, [9, 11, 13, 12, 16], label="Gorizia")
+  plt.title("Ordini evasi per sede")
+  plt.ylabel("ordini")
+  plt.legend()
+  ```
+]
+
+== Una mappa di calore con seaborn
+
+#run-box(columns: (5fr, 4fr))[
+  ```python
+  import seaborn as sns
+
+  ore = [[4, 7, 9], [6, 8, 3], [2, 5, 8]]
+  ax = sns.heatmap(ore, annot=True, cmap="uniud",
+                   xticklabels=["lun", "mar", "mer"],
+                   yticklabels=["M1", "M2", "M3"])
+  ax.set_title("Ore di lavoro per macchina")
   ```
 ]

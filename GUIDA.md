@@ -476,7 +476,7 @@ eseguire». Se cambiano solo i dati la slide non può accorgersene: lo fa
   o quello di `--python`; le librerie si possono aggiungere al volo:
 
   ```sh
-  uv run --with matplotlib scripts/run-code.py lezione.typ
+  uv run --with matplotlib --with seaborn scripts/run-code.py lezione.typ
   ```
 
 Gli altri argomenti:
@@ -503,6 +503,37 @@ blocchi usano lo stesso database, conviene un nome proprio:
 ```typst
 #let shop = run-box.with(db: "shopdb.db", numbered: true)
 ```
+
+#### Lo stile dei grafici
+
+I grafici dei `run-box` escono già nella corporate image: Work Sans, titolo blu
+a sinistra, un filetto alla base, colori d'Ateneo. `--style none` li lascia come
+li fa matplotlib. Lo stesso stile vale fuori dalle lezioni, in uno script o in
+un notebook che trovi la cartella `scripts/`:
+
+```python
+import uniud_mpl
+uniud_mpl.use()
+```
+
+Senza il modulo basta `plt.style.use("uniud.mplstyle")`, che però non porta con
+sé né il font né le scale di colore.
+
+- **Serie.** I colori sono quattro, in quest'ordine: blu, nero, blu al 50 %,
+  grigio. Il manuale non ne ha altri. Con più di quattro serie matplotlib
+  ricomincia dal blu e seaborn passa a colori suoi: meglio dividere il grafico
+  in più pannelli, o mettere in blu la serie che conta e in grigio le altre. Il
+  grigio su bianco è chiaro: va bene per il contesto, non per il dato
+  principale.
+- **Scale.** `"uniud"` va dal chiaro al blu ed è quella predefinita,
+  `"uniud_gray"` è la stessa in grigio, `"uniud_div"` va dal blu al nero
+  passando per un grigio chiaro, per i valori sopra e sotto uno zero. Con `_r`
+  in fondo al nome si rovesciano.
+- **seaborn** segue lo stile, con tre eccezioni che sono scelte sue: `heatmap`
+  vuole `cmap="uniud"`, un `hue` numerico vuole `palette="uniud"`, e barre e
+  boxplot sono un po' spenti finché non si passa `saturation=1`. `use()` va
+  chiamato dopo `sns.set_theme()`, che altrimenti azzera tutto; in un `run-box`
+  `sns.set_theme()` conviene non usarlo.
 
 Lo script esegue davvero il codice della lezione, con i tuoi permessi: usalo
 solo su sorgenti di cui ti fidi. Si trova in `scripts/` nel repository, nel

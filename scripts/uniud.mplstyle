@@ -1,0 +1,76 @@
+# Stile matplotlib nei colori e nel carattere del Manuale di identita' visiva
+# UniUD. Si usa da solo, `plt.style.use("uniud.mplstyle")`, o attraverso
+# `uniud_mpl.py`, che aggiunge i font e le scale di colore.
+#
+# I colori sono scritti senza `#`, che qui apre un commento.
+
+# --- colori: blu, nero, blu al 50%, grigio (Pantone 877)
+# Quattro e non di piu': sono quelli che la palette d'Ateneo tiene distinguibili,
+# anche per chi non vede bene i colori. Oltre, meglio piu' pannelli.
+axes.prop_cycle: cycler('color', ['0000ff', '000000', '8080ff', 'b3b6b7'])
+patch.facecolor: 0000ff
+hist.bins: auto
+
+figure.facecolor: ffffff
+axes.facecolor: ffffff
+savefig.facecolor: ffffff
+savefig.bbox: tight
+
+# --- testo
+font.family: sans-serif
+font.sans-serif: Work Sans, Arial, Helvetica, DejaVu Sans
+font.size: 11
+text.color: 000000
+axes.titlesize: 13
+axes.titleweight: bold
+axes.titlecolor: 0000ff
+axes.titlelocation: left
+axes.titlepad: 10
+axes.labelsize: 11
+axes.labelcolor: 4d4d4d
+xtick.labelsize: 10
+ytick.labelsize: 10
+xtick.labelcolor: 4d4d4d
+ytick.labelcolor: 4d4d4d
+figure.titlesize: 14
+figure.titleweight: bold
+axes.unicode_minus: True
+
+# --- assi: un filetto alla base e una griglia leggera, il resto via
+axes.spines.top: False
+axes.spines.right: False
+axes.spines.left: False
+axes.edgecolor: 4d4d4d
+axes.linewidth: 0.8
+axes.axisbelow: True
+axes.grid: True
+axes.grid.axis: y
+grid.color: e1e2e2
+grid.linewidth: 0.8
+xtick.color: 4d4d4d
+ytick.color: 4d4d4d
+ytick.major.size: 0
+ytick.minor.size: 0
+xtick.major.size: 3
+
+# --- segni
+lines.linewidth: 2
+lines.markersize: 6
+lines.solid_capstyle: round
+scatter.edgecolors: white
+patch.edgecolor: ffffff
+patch.linewidth: 0.8
+patch.force_edgecolor: True
+errorbar.capsize: 3
+boxplot.medianprops.color: 0000ff
+boxplot.medianprops.linewidth: 2
+boxplot.flierprops.markeredgecolor: 4d4d4d
+
+# --- legenda
+legend.frameon: False
+legend.fontsize: 10
+
+# --- figura: la proporzione di mezza slide, con il codice accanto
+figure.figsize: 5, 3.2
+figure.dpi: 120
+savefig.dpi: 300

@@ -141,7 +141,7 @@ def run_python(blocks, args):
         failure = None
         try:
             p = subprocess.run(
-                [args.python, os.path.abspath(__file__), "--worker", str(todo), str(done)],
+                [args.python, os.path.abspath(__file__), "--worker", str(todo), str(done), args.style],
                 cwd=args.source.parent,
                 env=env,
                 stdin=subprocess.DEVNULL,
@@ -158,7 +158,7 @@ def run_python(blocks, args):
     return out
 
 
-def worker(todo, done):
+def worker(todo, done, style):
     """Gira nell'interprete dei blocchi, uno per sessione."""
     import ast
     import contextlib
@@ -167,6 +167,18 @@ def worker(todo, done):
     import traceback
     import types
 
+    with open(todo, encoding="utf-8") as f:
+        blocks = json.load(f)
+    # Lo stile si applica solo a chi fa grafici: importare matplotlib costa.
+    source = "\n".join((b["setup"] or "") + b["code"] for b in blocks)
+    if style == "uniud" and any(x in source for x in ("matplotlib", "seaborn", ".plot")):
+        try:
+            import uniud_mpl
+
+            uniud_mpl.use()
+        except ImportError as e:
+            if (e.name or "").split(".")[0] != "matplotlib":
+                raise
     # I moduli si cercano accanto alla lezione, non accanto a questo script.
     sys.path[0] = os.getcwd()
     sys.argv = [""]
@@ -215,8 +227,6 @@ def worker(todo, done):
         if last is not None:
             show(eval(compile(last, name, "eval"), main.__dict__), result, out)
 
-    with open(todo, encoding="utf-8") as f:
-        blocks = json.load(f)
     results = []
     for block in blocks:
         result, out = empty_result(), io.StringIO()
@@ -312,7 +322,7 @@ def run(blocks, args):
 
 def main():
     if sys.argv[1:2] == ["--worker"]:
-        return worker(*sys.argv[2:4])
+        return worker(*sys.argv[2:5])
 
     argv, typst_args = sys.argv[1:], []
     if "--" in argv:
@@ -326,6 +336,7 @@ def main():
     parser.add_argument("--results", type=pathlib.Path, help="file dei risultati (default: LEZIONE.run.json)")
     parser.add_argument("--root", type=pathlib.Path, help="radice dei percorsi per typst (default: cartella della lezione)")
     parser.add_argument("--python", default=sys.executable, help="interprete per i blocchi Python")
+    parser.add_argument("--style", choices=("uniud", "none"), default="uniud", help="stile dei grafici matplotlib (default: uniud)")
     parser.add_argument("--timeout", type=float, default=60, help="secondi concessi a un blocco SQL o a una sessione Python (default: 60)")
     parser.add_argument("--check", action="store_true", help="non scrive: fallisce se i risultati salvati non sono aggiornati")
     parser.add_argument("--typst", default=os.environ.get("TYPST", "typst"), help="comando di typst")
