@@ -42,6 +42,7 @@ Le colonne con passi cambiano comportamento, e si vede nei mazzi già scritti: s
 
 ## Non rilasciato
 
+- Le voci in secondo piano di una `focus-list` dentro un callout non hanno più un velo bianco: `dimmed` si stempera sul fondo del riquadro (`fill: auto`, il nuovo default). Il velo inoltre è alto quanto la voce: prima scendeva fino in fondo alla slide e schiariva anche quello che seguiva la lista.
 - I passi dentro un callout tornano a funzionare: dalla 0.6.0 un `#pause` o un `#uncover` nel corpo fermava la compilazione, e in una colonna faceva sparire il testo senza avvisi. L'aspetto dei callout non cambia.
 - Logo di un ente partner accanto a quello UniUD, sulle slide e nella testata della dispensa A4: `partner: image("logo.svg")` nel tema, oppure un dizionario con le versioni per fondi scuri (`negative`) e per le slide dopo la copertina (`compact`, `compact-negative`), più `scale` e `rule`. Senza negativo il logo a colori sta su una targhetta bianca. Il default è `none` e non cambia niente nei mazzi esistenti.
 - Nuovi elementi, raccolti dai preamboli dei corsi che li ridefinivano ciascuno per conto proprio: `credited-figure` (immagine con riga di credito), `flow` e `roadmap` (catene di passi e mappa del corso, con i mattoni `flow-node`, `flow-arrow`, `flow-arrow-labelled` per le composizioni a mano), `badge` e `slide-tag` (etichette nei colori del manuale, in alto a destra all'altezza del titolo e nel flusso nella dispensa), `underline-at` e `uniud-is-handout`.

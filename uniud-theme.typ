@@ -1421,6 +1421,17 @@
   upper(title),
 )
 
+// Il fondo su cui sta il contenuto: quello della pagina o, dentro un riquadro,
+// il suo. Lo legge `dimmed`, che stempera coprendo con quel colore. E' una pila
+// perche' i riquadri si annidano; un fondo che non e' un colore pieno, o che
+// non c'e', lascia quello che c'era.
+#let _ground = state("uniud-ground", ())
+#let _on-ground(fill, body) = if type(fill) == color {
+  _ground.update(stack => stack + (fill,))
+  body
+  _ground.update(stack => stack.slice(0, -1))
+} else { body }
+
 #let _callout(style, title, accent, fill, body) = {
   if style == "rule" {
     // Lo stile storico: filetto ed etichetta sul bianco. Un `fill` esplicito
@@ -1433,7 +1444,7 @@
       breakable: false,
       {
         _label-rule(accent, title)
-        body
+        _on-ground(fill, body)
       },
     )
   }
@@ -1472,7 +1483,7 @@
           if style == "panel" and title != none {
             block(above: 0pt, below: .35em, _callout-label(accent, title))
           }
-          body
+          _on-ground(fill, body)
         },
       )
     },
@@ -1987,19 +1998,41 @@
     and body.func() in (list, enum, terms, block, table, grid, figure, quote)
 )
 
-// A veil of the page colour laid *over* the content, sized to it. Written by
-// hand rather than with Touying's `cover-with-rect`, which on Typst 0.13
-// evaluates the `title` element and so is unusable there.
-#let _veil(body, fill, inline: false, clip: false) = {
-  let over = place(top + left, rect(width: 100%, height: 100%, fill: fill))
+// A veil laid *over* the content, sized to it. Written by hand rather than with
+// Touying's `cover-with-rect`, which on Typst 0.13 evaluates the `title` element
+// and so is unusable there.
+//
+// The height has to be measured: in a block without one, 100% is all the room
+// left on the slide, and the veil would run over whatever follows. It overshoots
+// the content a little, because ascenders and descenders do.
+//
+// As in `callout`, the body stays in a plain labelled block and the `show` rule
+// does the rest: around it, a `context` would hide Touying's marks.
+#let _veil(body, fill, strength, inline: false, clip: false) = {
+  let over(..size) = rect(
+    ..size,
+    fill: utils.update-alpha(
+      if fill == auto { _ground.get().at(-1, default: uniud-white) } else { fill },
+      strength,
+    ),
+  )
   if inline {
-    box(clip: clip, { body; over })
-  } else {
-    block(width: 100%, breakable: false, clip: clip, { body; over })
+    return box(clip: clip, {
+      body
+      place(top + left, context over(width: 100%, height: 100%))
+    })
   }
+  show <uniud-veil>: it => block(width: 100%, breakable: false, clip: clip, {
+    it.body
+    place(top + left, dy: -.15em, layout(size => over(
+      width: 100%,
+      height: measure(width: size.width, it.body).height + .4em,
+    )))
+  })
+  [#block(body)<uniud-veil>]
 }
 
-#let _defocus(body, alpha: 30%, fill: uniud-white, inline: false, radius: .12em, layers: 8, rings: 2) = {
+#let _defocus(body, alpha: 30%, fill: auto, inline: false, radius: .12em, layers: 8, rings: 2) = {
   // Each copy carries only a fraction of the ink, so that the copies together
   // add up to `alpha`: 1 - (1 - per)^n = alpha.
   let copies = layers * rings
@@ -2008,7 +2041,8 @@
   // that overshoot it would stay at full ink and read as specks above the line.
   let veil(b) = _veil(
     b,
-    utils.update-alpha(fill, 100% - per * 100%),
+    fill,
+    100% - per * 100%,
     inline: inline,
     clip: true,
   )
@@ -2037,9 +2071,10 @@
 ///
 /// - alpha: how much of the content is left, 100 % being untouched.
 /// - blur: defocus it as well.
-/// - fill: colour of the veil; the page colour by default.
+/// - fill: colour of the veil; `auto` is the ground the text sits on, the page
+///   or the tint of the callout around it.
 /// - inline: `auto` decides from the content.
-#let dimmed(body, alpha: 30%, blur: false, fill: uniud-white, inline: auto) = {
+#let dimmed(body, alpha: 30%, blur: false, fill: auto, inline: auto) = {
   let inline = if inline == auto { not _blockish(body) } else { inline }
   if blur {
     // Defocusing spreads the same ink over a wider area, so it needs a little
@@ -2048,7 +2083,7 @@
   } else if inline {
     context text(fill: utils.update-alpha(text.fill, alpha), body)
   } else {
-    _veil(body, utils.update-alpha(fill, 100% - alpha))
+    _veil(body, fill, 100% - alpha)
   }
 }
 
