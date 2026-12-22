@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0 - 2026-12-22
+
+- **Touying 0.8.1, e quindi Typst 0.15.0 come minimo.** I mazzi devono importare `@preview/touying:0.8.1`. Cambia un comportamento di Touying: un `#pause` dopo `#uncover`, `#only` o `#alternatives` conta un solo passo e non salta più quelli che hanno prenotato; dove serviva il salto si scrive `#jump(2, relative: true)`. Dopo una `focus-list`, dopo un `code-box(steps:)` e fra colonne con passi tutto resta come prima: lì il salto lo fa il tema.
+- Stile matplotlib e seaborn nella corporate image: `scripts/uniud.mplstyle` e il modulo `scripts/uniud_mpl.py`, che aggiunge Work Sans e le scale di colore `uniud`, `uniud_gray` e `uniud_div`. I grafici dei `run-box` lo usano da soli; `run-code.py --style none` lo toglie.
+- Nuovo `run-box`: codice SQL o Python eseguito, con il risultato accanto (testo, tabella o grafico matplotlib). Typst non lancia programmi, quindi i blocchi li esegue `scripts/run-code.py lezione.typ`, che scrive un file JSON da passare al tema con `run-results: json("lezione.run.json")`. Le query girano su una copia in memoria del database, `session:` fa proseguire un blocco dall'altro e `error: true` dichiara un errore voluto; ogni altro errore ferma lo script.
+- Nella dispensa A4 un `code-box` con `steps:` spariva: ora resta il codice, senza evidenziazioni.
+- Le voci in secondo piano di una `focus-list` dentro un callout non hanno più un velo bianco: `dimmed` si stempera sul fondo del riquadro (`fill: auto`, il nuovo default). Il velo inoltre è alto quanto la voce: prima scendeva fino in fondo alla slide e schiariva anche quello che seguiva la lista.
+- I passi dentro un callout tornano a funzionare: dalla 0.6.0 un `#pause` o un `#uncover` nel corpo fermava la compilazione, e in una colonna faceva sparire il testo senza avvisi. L'aspetto dei callout non cambia.
+- Logo di un ente partner accanto a quello UniUD, sulle slide e nella testata della dispensa A4: `partner: image("logo.svg")` nel tema, oppure un dizionario con le versioni per fondi scuri (`negative`) e per le slide dopo la copertina (`compact`, `compact-negative`), più `scale` e `rule`. Senza negativo il logo a colori sta su una targhetta bianca. Il default è `none` e non cambia niente nei mazzi esistenti.
+
 ## 0.6.0 - 2026-11-20
 
 - I callout hanno ora un fondo tenue che li fa risaltare, con filetto ed etichetta come prima: è il nuovo stile predefinito `"panel"`, che non ruba spazio alla slide perché riusa la spaziatura già presente intorno al blocco. Con `style: "header"` l'etichetta va in bianco su una testata piena; lo stile precedente resta disponibile come `"rule"` — per il singolo blocco (`style:`) o per tutta la lezione (`callout-style:` nel tema) — e riproduce le slide di prima identiche. `fill: none` toglie il fondo.
@@ -42,13 +52,6 @@ Le colonne con passi cambiano comportamento, e si vede nei mazzi già scritti: s
 
 ## Non rilasciato
 
-- **Touying 0.8.1, e quindi Typst 0.15.0 come minimo.** I mazzi devono importare `@preview/touying:0.8.1`. Cambia un comportamento di Touying: un `#pause` dopo `#uncover`, `#only` o `#alternatives` conta un solo passo e non salta più quelli che hanno prenotato; dove serviva il salto si scrive `#jump(2, relative: true)`. Dopo una `focus-list`, dopo un `code-box(steps:)` e fra colonne con passi tutto resta come prima: lì il salto lo fa il tema.
-- Stile matplotlib e seaborn nella corporate image: `scripts/uniud.mplstyle` e il modulo `scripts/uniud_mpl.py`, che aggiunge Work Sans e le scale di colore `uniud`, `uniud_gray` e `uniud_div`. I grafici dei `run-box` lo usano da soli; `run-code.py --style none` lo toglie.
-- Nuovo `run-box`: codice SQL o Python eseguito, con il risultato accanto (testo, tabella o grafico matplotlib). Typst non lancia programmi, quindi i blocchi li esegue `scripts/run-code.py lezione.typ`, che scrive un file JSON da passare al tema con `run-results: json("lezione.run.json")`. Le query girano su una copia in memoria del database, `session:` fa proseguire un blocco dall'altro e `error: true` dichiara un errore voluto; ogni altro errore ferma lo script.
-- Nella dispensa A4 un `code-box` con `steps:` spariva: ora resta il codice, senza evidenziazioni.
-- Le voci in secondo piano di una `focus-list` dentro un callout non hanno più un velo bianco: `dimmed` si stempera sul fondo del riquadro (`fill: auto`, il nuovo default). Il velo inoltre è alto quanto la voce: prima scendeva fino in fondo alla slide e schiariva anche quello che seguiva la lista.
-- I passi dentro un callout tornano a funzionare: dalla 0.6.0 un `#pause` o un `#uncover` nel corpo fermava la compilazione, e in una colonna faceva sparire il testo senza avvisi. L'aspetto dei callout non cambia.
-- Logo di un ente partner accanto a quello UniUD, sulle slide e nella testata della dispensa A4: `partner: image("logo.svg")` nel tema, oppure un dizionario con le versioni per fondi scuri (`negative`) e per le slide dopo la copertina (`compact`, `compact-negative`), più `scale` e `rule`. Senza negativo il logo a colori sta su una targhetta bianca. Il default è `none` e non cambia niente nei mazzi esistenti.
 - Nuovi elementi, raccolti dai preamboli dei corsi che li ridefinivano ciascuno per conto proprio: `credited-figure` (immagine con riga di credito), `flow` e `roadmap` (catene di passi e mappa del corso, con i mattoni `flow-node`, `flow-arrow`, `flow-arrow-labelled` per le composizioni a mano), `badge` e `slide-tag` (etichette nei colori del manuale, in alto a destra all'altezza del titolo e nel flusso nella dispensa), `underline-at` e `uniud-is-handout`.
 - `#wooclap()` senza codice usa quello della lezione in cui si trova: in una dispensa che concatena più lezioni prendeva per tutte il codice dell'ultima.
 - I callout in stile `"panel"` non costano spazio: il fondo occupa la spaziatura che c'era già intorno al blocco e i margini interni sono stretti. Sulle lezioni di due corsi reali gli overflow restano quelli della 0.5.
